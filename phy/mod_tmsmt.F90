@@ -269,7 +269,7 @@ contains
     character(len = 2) cnt
 
     !$omp parallel do private( &
-    !$omp l,i,pbfaco,pbfacn,k,kn,km,kp,pold,pmid,pnew,q,nt)
+    !$omp l,i,pbfaco,pbfacn,k,kn,km,kp,pold,pmid,pnew,nt)
     do j = 1,jj
       do l = 1,isp(j)
         do i = max(1,ifp(j,l)),min(ii,ilp(j,l))
