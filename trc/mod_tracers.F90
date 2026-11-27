@@ -151,7 +151,7 @@ contains
 
       ! Initialize uflxtr at points located upstream and downstream (in i
       ! direction) of p-points.
-      !$omp parallel do private(l, i, k)
+      !$omp parallel do private(l, i)
       do j = 1, jj
         do l = 1, isp(j)
           do i = max(1, ifp(j, l)), min(ii, ilp(j, l) + 1)
