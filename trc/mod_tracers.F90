@@ -173,7 +173,7 @@ contains
 
       ! Initialize vflxtr at points located upstream and downstream (in j
       ! direction) of p-points.
-      !$omp parallel do private(l, j, k)
+      !$omp parallel do private(l, j)
       do i = 1, ii
         do l = 1, jsp(i)
           do j = max(1, jfp(i, l)), min(jj, jlp(i, l) + 1)
