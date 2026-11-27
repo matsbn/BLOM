@@ -167,7 +167,7 @@ contains
       ! Set the bottom topography to be a tanh function.
       ! The resulting slope will have the same shape independent of the
       ! grid size (no interpolation done though).
-      !$omp parallel do private(i,r,l,d_corru)
+      !$omp parallel do private(i,l,d_corru)
          do j=1,jj
             if (j0+j.gt.1) then
             if (j0+j.lt.jtdm) then
