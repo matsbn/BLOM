@@ -36,7 +36,7 @@ module mod_dia
                            iu, iv, ips, halo_qs, halo_uv, halo_vv
   use mod_nctools
   use netcdf,        only: nf90_fill_double
-  use mod_vcoord,    only: vcoord_type, vcoord_tag, vcoord_isopyc_bulkml, &
+  use mod_vcoord,    only: vcoord_type, &
                            sigref_spec, sigmar, sigint, sigref, sigdia, &
                            sigref_fun_spec, sigref_adaption
   use mod_grid,      only: scp2, depths, area
@@ -46,8 +46,6 @@ module mod_dia
                            p, phi, ubflxs, vbflxs, ub, vb, sealv
   use mod_momtum,    only: absvor, dpvor
   use mod_tmsmt,     only: dpold
-  use mod_mxlayr,    only: mtkeus, mtkeni, mtkebf, mtkers, mtkepe, &
-                           mtkeke, pbrnda
   use mod_difest,    only: OBLdepth
   use mod_diffusion, only: difint, difiso, difdia, &
                            Kvisc_m, Kdiff_t, Kdiff_s, &
@@ -63,7 +61,6 @@ module mod_dia
                            surrlx, salflx, brnflx, salrlx, taux, tauy, &
                            ustar, ustar3
   use mod_swabs,     only: swfc1, swfc2, swal1, swal2
-  use mod_niw,       only: idkedt
   use mod_utility,   only: util1, util2, util3, util4, fnmlen
   use mod_ben02,     only: dfl, alb
   use mod_thdysi,    only: tsrfm,ticem
@@ -197,13 +194,12 @@ module mod_dia
 
   ! Namelist
   integer, dimension(nphymax), public :: &
-       H2D_ABSWND  ,H2D_ALB     ,H2D_BTMSTR  ,H2D_BRNFLX  ,H2D_BRNPD   , &
+       H2D_ABSWND  ,H2D_ALB     ,H2D_BTMSTR  ,H2D_BRNFLX  , &
        H2D_DFL     ,H2D_EVA     ,H2D_FICE    ,H2D_FMLTFZ  ,H2D_HICE    , &
-       H2D_HMLTFZ  ,H2D_HSNW    ,H2D_IAGE    ,H2D_IDKEDT  ,H2D_LAMULT  , &
+       H2D_HMLTFZ  ,H2D_HSNW    ,H2D_IAGE    ,H2D_LAMULT  , &
        H2D_HMAT    ,H2D_LASL    ,H2D_LIP     ,H2D_MAXBLD  ,H2D_BLD     , &
        H2D_MLDL82  ,H2D_MLDL82MN,H2D_MLDL82MX,H2D_MLDL82SQ,H2D_MLDB04  , &
-       H2D_MLDB04MN,H2D_MLDB04MX,H2D_MLDB04SQ,H2D_MTKEUS  ,H2D_MTKENI  , &
-       H2D_MTKEBF  ,H2D_MTKERS  ,H2D_MTKEPE  ,H2D_MTKEKE  ,H2D_MTY     , &
+       H2D_MLDB04MN,H2D_MLDB04MX,H2D_MLDB04SQ,H2D_MTY     , &
        H2D_NSF     ,H2D_PBOT    ,H2D_PSRF    ,H2D_RFIFLX  ,H2D_RNFFLX  , &
        H2D_SALFLX  ,H2D_SALRLX  ,H2D_SBOT    ,H2D_SEALV   ,H2D_SLVSQ   , &
        H2D_SFL     ,H2D_SOP     ,H2D_SIGMX   ,H2D_SSS     ,H2D_SSSSQ   , &
@@ -237,13 +233,12 @@ module mod_dia
        MSC_TEMPGA  ,MSC_SSSGA   ,MSC_SSTGA
 
   integer, dimension(nphymax), public :: &
-       ACC_ABSWND  ,ACC_ALB     ,ACC_BRNFLX  ,ACC_BRNPD   ,ACC_DFL     , &
+       ACC_ABSWND  ,ACC_ALB     ,ACC_BRNFLX  ,ACC_DFL     , &
        ACC_EVA     ,ACC_FICE    ,ACC_FMLTFZ  ,ACC_HICE    ,ACC_HMAT    , &
-       ACC_HMLTFZ  ,ACC_HSNW    ,ACC_IAGE    ,ACC_IDKEDT  ,ACC_LAMULT  , &
+       ACC_HMLTFZ  ,ACC_HSNW    ,ACC_IAGE    ,ACC_LAMULT  , &
        ACC_LASL    ,ACC_LIP     ,ACC_MAXBLD  ,ACC_BLD     ,ACC_MLDL82  , &
        ACC_MLDL82MN,ACC_MLDL82MX,ACC_MLDL82SQ,ACC_MLDB04  ,ACC_MLDB04MN, &
-       ACC_MLDB04MX,ACC_MLDB04SQ,ACC_MTKEUS  ,ACC_MTKENI  ,ACC_MTKEBF  , &
-       ACC_MTKERS  ,ACC_MTKEPE  ,ACC_MTKEKE  ,ACC_MTY     ,ACC_NSF     , &
+       ACC_MLDB04MX,ACC_MLDB04SQ,ACC_MTY     ,ACC_NSF     , &
        ACC_PBOT    ,ACC_PSRF    ,ACC_RFIFLX  ,ACC_RNFFLX  ,ACC_SALFLX  , &
        ACC_SALRLX  ,ACC_SBOT    ,ACC_SEALV   ,ACC_SLVSQ   ,ACC_SFL     , &
        ACC_SOP     ,ACC_SIGMX   ,ACC_SSS     ,ACC_SSSSQ   ,ACC_SST     , &
@@ -288,13 +283,12 @@ module mod_dia
        SEC_SIFILE
 
   namelist /DIAPHY/ &
-       H2D_ABSWND  ,H2D_ALB     ,H2D_BTMSTR  ,H2D_BRNFLX  ,H2D_BRNPD   , &
+       H2D_ABSWND  ,H2D_ALB     ,H2D_BTMSTR  ,H2D_BRNFLX  , &
        H2D_DFL     ,H2D_EVA     ,H2D_FICE    ,H2D_FMLTFZ  ,H2D_HICE    , &
-       H2D_HMAT    ,H2D_HMLTFZ  ,H2D_HSNW    ,H2D_IAGE    ,H2D_IDKEDT  , &
+       H2D_HMAT    ,H2D_HMLTFZ  ,H2D_HSNW    ,H2D_IAGE    , &
        H2D_LAMULT  ,H2D_LASL    ,H2D_LIP     ,H2D_MAXBLD  ,H2D_BLD     , &
        H2D_MLDL82  ,H2D_MLDL82MN,H2D_MLDL82MX,H2D_MLDL82SQ,H2D_MLDB04  , &
-       H2D_MLDB04MN,H2D_MLDB04MX,H2D_MLDB04SQ,H2D_MTKEUS  ,H2D_MTKENI  , &
-       H2D_MTKEBF  ,H2D_MTKERS  ,H2D_MTKEPE  ,H2D_MTKEKE  ,H2D_MTY     , &
+       H2D_MLDB04MN,H2D_MLDB04MX,H2D_MLDB04SQ,H2D_MTY     , &
        H2D_NSF     ,H2D_PBOT    ,H2D_PSRF    ,H2D_RFIFLX  ,H2D_RNFFLX  , &
        H2D_SALFLX  ,H2D_SALRLX  ,H2D_SBOT    ,H2D_SEALV   ,H2D_SLVSQ   , &
        H2D_SFL     ,H2D_SOP     ,H2D_SIGMX   ,H2D_SSS     ,H2D_SSSSQ   , &
@@ -361,7 +355,6 @@ module mod_dia
   private :: wrth2d
   private :: wrtlyr
   private :: wrtlvl
-  private :: logh2d
   private :: loglyr
   private :: loglvl
   private :: msklvl
@@ -505,7 +498,6 @@ contains
       ACC_ABSWND(n)   = H2D_ABSWND(n)
       ACC_ALB(n)      = H2D_ALB(n)
       ACC_BRNFLX(n)   = H2D_BRNFLX(n)
-      ACC_BRNPD(n)    = H2D_BRNPD(n)
       ACC_DFL(n)      = H2D_DFL(n)
       ACC_EVA(n)      = H2D_EVA(n)
       ACC_FMLTFZ(n)   = H2D_FMLTFZ(n)
@@ -516,7 +508,6 @@ contains
       ACC_HMLTFZ(n)   = H2D_HMLTFZ(n)
       ACC_HSNW(n)     = H2D_HSNW(n)
       ACC_IAGE(n)     = H2D_IAGE(n)
-      ACC_IDKEDT(n)   = H2D_IDKEDT(n)
       ACC_IVOLU(n)    = H2D_UICE(n)
       ACC_IVOLV(n)    = H2D_VICE(n)
       ACC_LAMULT(n)   = H2D_LAMULT(n)
@@ -532,12 +523,6 @@ contains
       ACC_MLDB04MN(n) = H2D_MLDB04MN(n)
       ACC_MLDB04MX(n) = H2D_MLDB04MX(n)
       ACC_MLDB04SQ(n) = H2D_MLDB04SQ(n)
-      ACC_MTKEUS(n)   = H2D_MTKEUS(n)
-      ACC_MTKENI(n)   = H2D_MTKENI(n)
-      ACC_MTKEBF(n)   = H2D_MTKEBF(n)
-      ACC_MTKERS(n)   = H2D_MTKERS(n)
-      ACC_MTKEPE(n)   = H2D_MTKEPE(n)
-      ACC_MTKEKE(n)   = H2D_MTKEKE(n)
       ACC_MTY(n)      = H2D_MTY(n)
       ACC_NSF(n)      = H2D_NSF(n)
       ACC_PBOT(n)     = H2D_PBOT(n)
@@ -694,8 +679,6 @@ contains
       ACC_ALB(n) = nphyh2d*min(1,ACC_ALB(n))
       if (ACC_BRNFLX(n) /= 0) nphyh2d = nphyh2d+1
       ACC_BRNFLX(n) = nphyh2d*min(1,ACC_BRNFLX(n))
-      if (ACC_BRNPD(n) /= 0) nphyh2d = nphyh2d+1
-      ACC_BRNPD(n) = nphyh2d*min(1,ACC_BRNPD(n))
       if (ACC_DFL(n) /= 0) nphyh2d = nphyh2d+1
       ACC_DFL(n) = nphyh2d*min(1,ACC_DFL(n))
       if (ACC_EVA(n) /= 0) nphyh2d = nphyh2d+1
@@ -714,8 +697,6 @@ contains
       ACC_HSNW(n) = nphyh2d*min(1,ACC_HSNW(n))
       if (ACC_IAGE(n) /= 0) nphyh2d = nphyh2d+1
       ACC_IAGE(n) = nphyh2d*min(1,ACC_IAGE(n))
-      if (ACC_IDKEDT(n) /= 0) nphyh2d = nphyh2d+1
-      ACC_IDKEDT(n) = nphyh2d*min(1,ACC_IDKEDT(n))
       if (ACC_IVOLU(n) /= 0) nphyh2d = nphyh2d+1
       ACC_IVOLU(n) = nphyh2d*min(1,ACC_IVOLU(n))
       if (ACC_IVOLV(n) /= 0) nphyh2d = nphyh2d+1
@@ -746,18 +727,6 @@ contains
       ACC_MLDB04MX(n) = nphyh2d*min(1,ACC_MLDB04MX(n))
       if (ACC_MLDB04SQ(n) /= 0) nphyh2d = nphyh2d+1
       ACC_MLDB04SQ(n) = nphyh2d*min(1,ACC_MLDB04SQ(n))
-      if (ACC_MTKEUS(n) /= 0) nphyh2d = nphyh2d+1
-      ACC_MTKEUS(n) = nphyh2d*min(1,ACC_MTKEUS(n))
-      if (ACC_MTKENI(n) /= 0) nphyh2d = nphyh2d+1
-      ACC_MTKENI(n) = nphyh2d*min(1,ACC_MTKENI(n))
-      if (ACC_MTKEBF(n) /= 0) nphyh2d = nphyh2d+1
-      ACC_MTKEBF(n) = nphyh2d*min(1,ACC_MTKEBF(n))
-      if (ACC_MTKERS(n) /= 0) nphyh2d = nphyh2d+1
-      ACC_MTKERS(n) = nphyh2d*min(1,ACC_MTKERS(n))
-      if (ACC_MTKEPE(n) /= 0) nphyh2d = nphyh2d+1
-      ACC_MTKEPE(n) = nphyh2d*min(1,ACC_MTKEPE(n))
-      if (ACC_MTKEKE(n) /= 0) nphyh2d = nphyh2d+1
-      ACC_MTKEKE(n) = nphyh2d*min(1,ACC_MTKEKE(n))
       if (ACC_MTY(n) /= 0) nphyh2d = nphyh2d+1
       ACC_MTY(n) = nphyh2d*min(1,ACC_MTY(n))
       if (ACC_NSF(n) /= 0) nphyh2d = nphyh2d+1
@@ -1146,28 +1115,15 @@ contains
     end if
 
     if (sum(ACC_BLD(1:nphy)+ACC_MAXBLD(1:nphy)) /= 0) then
-      select case (vcoord_tag)
-        case (vcoord_isopyc_bulkml)
-          !$omp parallel do private(l,i)
-          do j = 1,jj
-            do l = 1,isp(j)
-              do i = max(1,ifp(j,l)),min(ii,ilp(j,l))
-                dpml(i,j) = dp(i,j,1+mm)+dp(i,j,2+mm)
-              end do
-            end do
+      !$omp parallel do private(l,i)
+      do j = 1,jj
+        do l = 1,isp(j)
+          do i = max(1,ifp(j,l)),min(ii,ilp(j,l))
+            dpml(i,j) = OBLdepth(i,j)*onem
           end do
-          !$omp end parallel do
-        case default
-          !$omp parallel do private(l,i)
-          do j = 1,jj
-            do l = 1,isp(j)
-              do i = max(1,ifp(j,l)),min(ii,ilp(j,l))
-                dpml(i,j) = OBLdepth(i,j)*onem
-              end do
-            end do
-          end do
-          !$omp end parallel do
-      end select
+        end do
+      end do
+      !$omp end parallel do
     end if
 
     if (sum(ACC_UVEL(1:nphy)+ACC_UVELLVL(1:nphy)) /= 0) then
@@ -1368,26 +1324,6 @@ contains
     if (sum(ACC_UMFLL(1:nphy)+ACC_UMFLTDL(1:nphy)+ACC_UMFLSML(1:nphy) &
            +ACC_VMFLL(1:nphy)+ACC_VMFLTDL(1:nphy)+ACC_VMFLSML(1:nphy)) &
         /= 0) then
-
-      if (vcoord_tag == vcoord_isopyc_bulkml) then
-        !$omp parallel do private(l,i,k,km)
-        do j = 1,jj
-          do l = 1,isp(j)
-            do i = max(1,ifp(j,l)),min(ii,ilp(j,l))
-              sigint(i,j,1) = sigma(i,j,k1m)
-            end do
-          end do
-          do k = 2,kk
-            km = k + mm
-            do l = 1,isp(j)
-              do i = max(1,ifp(j,l)),min(ii,ilp(j,l))
-                sigint(i,j,k) = .5*(sigma(i,j,km-1) + sigma(i,j,km))
-              end do
-            end do
-          end do
-        end do
-        !$omp end parallel do
-      end if
 
       call xctilr(sigint,1,kk, 1,1, halo_ps)
 
@@ -1657,29 +1593,8 @@ contains
     ! friction velocity cubed [m3 s-3]
     call acch2d(ACC_USTAR3,ustar3,dummy,0,'p')
 
-    ! mixed layer integrated inertial kinetic energy tendency [m3 s-3]
-    call acch2d(ACC_IDKEDT,idkedt,dummy,0,'p')
-
     ! absolute wind speed [m s-1]
     call acch2d(ACC_ABSWND,abswnd,dummy,0,'p')
-
-    ! mixed layer TKE tendency related to friction velocity [m3 s-3]
-    call acch2d(ACC_MTKEUS,mtkeus,dummy,0,'p')
-
-    ! mixed layer TKE tendency related to near inertial motions [m3 s-3]
-    call acch2d(ACC_MTKENI,mtkeni,dummy,0,'p')
-
-    ! mixed layer TKE tendency related to buoyancy forcing [m3 s-3]
-    call acch2d(ACC_MTKEBF,mtkebf,dummy,0,'p')
-
-    ! mixed layer TKE tendency related to eddy restratification [m3 s-3]
-    call acch2d(ACC_MTKERS,mtkers,dummy,0,'p')
-
-    ! mixed layer TKE tendency related to potential energy change [m3 s-3]
-    call acch2d(ACC_MTKEPE,mtkepe,dummy,0,'p')
-
-    ! mixed layer TKE tendency related to kinetic energy change [m3 s-3]
-    call acch2d(ACC_MTKEKE,mtkeke,dummy,0,'p')
 
     ! Langmuir enhancement factor []
     call acch2d(ACC_LAMULT,lamult,dummy,0,'p')
@@ -1728,9 +1643,6 @@ contains
 
     ! brine flux received by the ocean [g/m^2/s]
     call acch2d(ACC_BRNFLX,brnflx,dummy,0,'p')
-
-    ! brine plume pressure depth [kg/m/s^2]
-    call acch2d(ACC_BRNPD,pbrnda,dummy,0,'p')
 
     ! penetrative fraction of long visible wavelengths []
     call acch2d(ACC_SWFC1,swfc1,dummy,0,'p')
@@ -1888,20 +1800,13 @@ contains
     ! weighted isopycnal diffusivity [m*kg/s^3]
     call acclyr(ACC_DIFISO,difiso,dp(1-nbdy,1-nbdy,k1m),1,'p')
 
-    ! weighted vertical diffusivity (vcoord == 'isopyc_bulkml')
-    ! [m*kg/s^3]
-    call acclyr(ACC_DIFDIA,difdia,dp(1-nbdy,1-nbdy,k1m),1,'p')
-
-    ! weighted vertical momentum diffusivity (vcoord /= 'isopyc_bulkml')
-    ! [m*kg/s^3]
+    ! weighted vertical momentum diffusivity [m*kg/s^3]
     call accily(ACC_DIFVMO,Kvisc_m,dp(1-nbdy,1-nbdy,k1m),1,'p')
 
-    ! weighted vertical heat diffusivity (vcoord /= 'isopyc_bulkml')
-    ! [m*kg/s^3]
+    ! weighted vertical heat diffusivity [m*kg/s^3]
     call accily(ACC_DIFVHO,Kdiff_t,dp(1-nbdy,1-nbdy,k1m),1,'p')
 
-    ! weighted vertical salt diffusivity (vcoord /= 'isopyc_bulkml')
-    ! [m*kg/s^3]
+    ! weighted vertical salt diffusivity [m*kg/s^3]
     call accily(ACC_DIFVSO,Kdiff_s,dp(1-nbdy,1-nbdy,k1m),1,'p')
 
     if (use_TRC .and. use_TKE) then
@@ -1941,342 +1846,167 @@ contains
       end if
     end do
 
-    if (vcoord_tag /= vcoord_isopyc_bulkml) then
-      if (sum(ACC_UFLXLVL  (1:nphy) &
-             +ACC_UTFLXLVL (1:nphy)+ACC_USFLXLVL (1:nphy) &
-             +ACC_UMFLTDLVL(1:nphy)+ACC_UMFLSMLVL(1:nphy) &
-             +ACC_UTFLTDLVL(1:nphy)+ACC_UTFLSMLVL(1:nphy) &
-             +ACC_UTFLLDLVL(1:nphy)+ACC_USFLTDLVL(1:nphy) &
-             +ACC_USFLSMLVL(1:nphy)+ACC_USFLLDLVL(1:nphy)) /= 0) then
-        do k = 1,kk
-          call diazlv('u',k,mm,nn,ind1,ind2,wghts,wghtsflx)
+    if (sum(ACC_UFLXLVL  (1:nphy) &
+           +ACC_UTFLXLVL (1:nphy)+ACC_USFLXLVL (1:nphy) &
+           +ACC_UMFLTDLVL(1:nphy)+ACC_UMFLSMLVL(1:nphy) &
+           +ACC_UTFLTDLVL(1:nphy)+ACC_UTFLSMLVL(1:nphy) &
+           +ACC_UTFLLDLVL(1:nphy)+ACC_USFLTDLVL(1:nphy) &
+           +ACC_USFLSMLVL(1:nphy)+ACC_USFLLDLVL(1:nphy)) /= 0) then
+      do k = 1,kk
+        call diazlv('u',k,mm,nn,ind1,ind2,wghts,wghtsflx)
 
-          ! u-component of mass flux [kg*m/s^2]
-          call acclvl(ACC_UFLXLVL,uflx(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
+        ! u-component of mass flux [kg*m/s^2]
+        call acclvl(ACC_UFLXLVL,uflx(1-nbdy,1-nbdy,k1n), &
+             'u',k,ind1,ind2,wghtsflx)
 
-          ! u-component of heat flux [K*kg*m/s^2]
-          call acclvl(ACC_UTFLXLVL,utflx(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
+        ! u-component of heat flux [K*kg*m/s^2]
+        call acclvl(ACC_UTFLXLVL,utflx(1-nbdy,1-nbdy,k1n), &
+             'u',k,ind1,ind2,wghtsflx)
 
-          ! u-component of salt flux [g*m/s^2]
-          call acclvl(ACC_USFLXLVL,usflx(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
+        ! u-component of salt flux [g*m/s^2]
+        call acclvl(ACC_USFLXLVL,usflx(1-nbdy,1-nbdy,k1n), &
+             'u',k,ind1,ind2,wghtsflx)
 
-          ! u-component of mass flux due to thickness diffusion [kg*m/s^2]
-          call acclvl(ACC_UMFLTDLVL,umfltd(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
+        ! u-component of mass flux due to thickness diffusion [kg*m/s^2]
+        call acclvl(ACC_UMFLTDLVL,umfltd(1-nbdy,1-nbdy,k1n), &
+             'u',k,ind1,ind2,wghtsflx)
 
-          ! u-component of mass flux due to submesoscale transport [kg*m/s^2]
-          call acclvl(ACC_UMFLSMLVL,umflsm(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
+        ! u-component of mass flux due to submesoscale transport [kg*m/s^2]
+        call acclvl(ACC_UMFLSMLVL,umflsm(1-nbdy,1-nbdy,k1n), &
+             'u',k,ind1,ind2,wghtsflx)
 
-          ! u-component of heat flux due to thickness diffusion [K*kg*m/s^2]
-          call acclvl(ACC_UTFLTDLVL,utfltd(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
+        ! u-component of heat flux due to thickness diffusion [K*kg*m/s^2]
+        call acclvl(ACC_UTFLTDLVL,utfltd(1-nbdy,1-nbdy,k1n), &
+             'u',k,ind1,ind2,wghtsflx)
 
-          ! u-component of heat flux due to submesoscale transport [K*kg*m/s^2]
-          call acclvl(ACC_UTFLSMLVL,utflsm(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
+        ! u-component of heat flux due to submesoscale transport [K*kg*m/s^2]
+        call acclvl(ACC_UTFLSMLVL,utflsm(1-nbdy,1-nbdy,k1n), &
+             'u',k,ind1,ind2,wghtsflx)
 
-          ! u-component of heat flux due to lateral diffusion [K*kg*m/s^2]
-          call acclvl(ACC_UTFLLDLVL,utflld(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
+        ! u-component of heat flux due to lateral diffusion [K*kg*m/s^2]
+        call acclvl(ACC_UTFLLDLVL,utflld(1-nbdy,1-nbdy,k1n), &
+             'u',k,ind1,ind2,wghtsflx)
 
-          ! u-component of salt flux due to thickness diffusion [g*m/s^2]
-          call acclvl(ACC_USFLTDLVL,usfltd(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
+        ! u-component of salt flux due to thickness diffusion [g*m/s^2]
+        call acclvl(ACC_USFLTDLVL,usfltd(1-nbdy,1-nbdy,k1n), &
+             'u',k,ind1,ind2,wghtsflx)
 
-          ! u-component of salt flux due to submesoscale transport [g*m/s^2]
-          call acclvl(ACC_USFLSMLVL,usflsm(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
+        ! u-component of salt flux due to submesoscale transport [g*m/s^2]
+        call acclvl(ACC_USFLSMLVL,usflsm(1-nbdy,1-nbdy,k1n), &
+             'u',k,ind1,ind2,wghtsflx)
 
-          ! u-component of salt flux due to lateral diffusion [g*m/s^2]
-          call acclvl(ACC_USFLLDLVL,usflld(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
-        end do
-      end if
-    else
-      if (sum(ACC_UVELLVL  (1:nphy)+ACC_UFLXLVL  (1:nphy) &
-             +ACC_UTFLXLVL (1:nphy)+ACC_USFLXLVL (1:nphy) &
-             +ACC_UMFLTDLVL(1:nphy)+ACC_UMFLSMLVL(1:nphy) &
-             +ACC_UTFLTDLVL(1:nphy)+ACC_UTFLSMLVL(1:nphy) &
-             +ACC_UTFLLDLVL(1:nphy)+ACC_USFLTDLVL(1:nphy) &
-             +ACC_USFLSMLVL(1:nphy)+ACC_USFLLDLVL(1:nphy)) /= 0) then
-        do k = 1,kk
-          call diazlv('u',k,mm,nn,ind1,ind2,wghts,wghtsflx)
-
-          ! u-component of total velocity [m/s]
-          call acclvl(ACC_UVELLVL,uvel,'u',k,ind1,ind2,wghts)
-
-          ! u-component of mass flux [kg*m/s^2]
-          call acclvl(ACC_UFLXLVL,uflx(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
-
-          ! u-component of heat flux [K*kg*m/s^2]
-          call acclvl(ACC_UTFLXLVL,utflx(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
-
-          ! u-component of salt flux [g*m/s^2]
-          call acclvl(ACC_USFLXLVL,usflx(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
-
-          ! u-component of mass flux due to thickness diffusion [kg*m/s^2]
-          call acclvl(ACC_UMFLTDLVL,umfltd(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
-
-          ! u-component of mass flux due to submesoscale transport [kg*m/s^2]
-          call acclvl(ACC_UMFLSMLVL,umflsm(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
-
-          ! u-component of heat flux due to thickness diffusion [K*kg*m/s^2]
-          call acclvl(ACC_UTFLTDLVL,utfltd(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
-
-          ! u-component of heat flux due to submesoscale transport [K*kg*m/s^2]
-          call acclvl(ACC_UTFLSMLVL,utflsm(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
-
-          ! u-component of heat flux due to lateral diffusion [K*kg*m/s^2]
-          call acclvl(ACC_UTFLLDLVL,utflld(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
-
-          ! u-component of salt flux due to thickness diffusion [g*m/s^2]
-          call acclvl(ACC_USFLTDLVL,usfltd(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
-
-          ! u-component of salt flux due to submesoscale transport [g*m/s^2]
-          call acclvl(ACC_USFLSMLVL,usflsm(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
-
-          ! u-component of salt flux due to lateral diffusion [g*m/s^2]
-          call acclvl(ACC_USFLLDLVL,usflld(1-nbdy,1-nbdy,k1n), &
-               'u',k,ind1,ind2,wghtsflx)
-        end do
-      end if
+        ! u-component of salt flux due to lateral diffusion [g*m/s^2]
+        call acclvl(ACC_USFLLDLVL,usflld(1-nbdy,1-nbdy,k1n), &
+             'u',k,ind1,ind2,wghtsflx)
+      end do
     end if
 
-    if (vcoord_tag /= vcoord_isopyc_bulkml) then
-      if (sum(ACC_VFLXLVL  (1:nphy) &
-             +ACC_VTFLXLVL (1:nphy)+ACC_VSFLXLVL (1:nphy) &
-             +ACC_VMFLTDLVL(1:nphy)+ACC_VMFLSMLVL(1:nphy) &
-             +ACC_VTFLTDLVL(1:nphy)+ACC_VTFLSMLVL(1:nphy) &
-             +ACC_VTFLLDLVL(1:nphy)+ACC_VSFLTDLVL(1:nphy) &
-             +ACC_VSFLSMLVL(1:nphy)+ACC_VSFLLDLVL(1:nphy)) /= 0) then
-        do k = 1,kk
-          call diazlv('v',k,mm,nn,ind1,ind2,wghts,wghtsflx)
+    if (sum(ACC_VFLXLVL  (1:nphy) &
+           +ACC_VTFLXLVL (1:nphy)+ACC_VSFLXLVL (1:nphy) &
+           +ACC_VMFLTDLVL(1:nphy)+ACC_VMFLSMLVL(1:nphy) &
+           +ACC_VTFLTDLVL(1:nphy)+ACC_VTFLSMLVL(1:nphy) &
+           +ACC_VTFLLDLVL(1:nphy)+ACC_VSFLTDLVL(1:nphy) &
+           +ACC_VSFLSMLVL(1:nphy)+ACC_VSFLLDLVL(1:nphy)) /= 0) then
+      do k = 1,kk
+        call diazlv('v',k,mm,nn,ind1,ind2,wghts,wghtsflx)
 
-          ! v-component of mass flux [kg*m/s^2]
-          call acclvl(ACC_VFLXLVL,vflx(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
+        ! v-component of mass flux [kg*m/s^2]
+        call acclvl(ACC_VFLXLVL,vflx(1-nbdy,1-nbdy,k1n), &
+             'v',k,ind1,ind2,wghtsflx)
 
-          ! v-component of heat flux [K*kg*m/s^2]
-          call acclvl(ACC_VTFLXLVL,vtflx(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
+        ! v-component of heat flux [K*kg*m/s^2]
+        call acclvl(ACC_VTFLXLVL,vtflx(1-nbdy,1-nbdy,k1n), &
+             'v',k,ind1,ind2,wghtsflx)
 
-          ! v-component of salt flux [g*m/s^2]
-          call acclvl(ACC_VSFLXLVL,vsflx(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
+        ! v-component of salt flux [g*m/s^2]
+        call acclvl(ACC_VSFLXLVL,vsflx(1-nbdy,1-nbdy,k1n), &
+             'v',k,ind1,ind2,wghtsflx)
 
-          ! v-component of mass flux due to thickness diffusion [kg*m/s^2]
-          call acclvl(ACC_VMFLTDLVL,vmfltd(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
+        ! v-component of mass flux due to thickness diffusion [kg*m/s^2]
+        call acclvl(ACC_VMFLTDLVL,vmfltd(1-nbdy,1-nbdy,k1n), &
+             'v',k,ind1,ind2,wghtsflx)
 
-          ! v-component of mass flux due to submesoscale transport [kg*m/s^2]
-          call acclvl(ACC_VMFLSMLVL,vmflsm(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
+        ! v-component of mass flux due to submesoscale transport [kg*m/s^2]
+        call acclvl(ACC_VMFLSMLVL,vmflsm(1-nbdy,1-nbdy,k1n), &
+             'v',k,ind1,ind2,wghtsflx)
 
-          ! v-component of heat flux due to thickness diffusion [K*kg*m/s^2]
-          call acclvl(ACC_VTFLTDLVL,vtfltd(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
+        ! v-component of heat flux due to thickness diffusion [K*kg*m/s^2]
+        call acclvl(ACC_VTFLTDLVL,vtfltd(1-nbdy,1-nbdy,k1n), &
+             'v',k,ind1,ind2,wghtsflx)
 
-          ! v-component of heat flux due to submesoscale transport [K*kg*m/s^2]
-          call acclvl(ACC_VTFLSMLVL,vtflsm(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
+        ! v-component of heat flux due to submesoscale transport [K*kg*m/s^2]
+        call acclvl(ACC_VTFLSMLVL,vtflsm(1-nbdy,1-nbdy,k1n), &
+             'v',k,ind1,ind2,wghtsflx)
 
-          ! v-component of heat flux due to lateral diffusion [K*kg*m/s^2]
-          call acclvl(ACC_VTFLLDLVL,vtflld(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
+        ! v-component of heat flux due to lateral diffusion [K*kg*m/s^2]
+        call acclvl(ACC_VTFLLDLVL,vtflld(1-nbdy,1-nbdy,k1n), &
+             'v',k,ind1,ind2,wghtsflx)
 
-          ! v-component of salt flux due to thickness diffusion [g*m/s^2]
-          call acclvl(ACC_VSFLTDLVL,vsfltd(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
+        ! v-component of salt flux due to thickness diffusion [g*m/s^2]
+        call acclvl(ACC_VSFLTDLVL,vsfltd(1-nbdy,1-nbdy,k1n), &
+             'v',k,ind1,ind2,wghtsflx)
 
-          ! v-component of salt flux due to submesoscale transport [g*m/s^2]
-          call acclvl(ACC_VSFLSMLVL,vsflsm(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
+        ! v-component of salt flux due to submesoscale transport [g*m/s^2]
+        call acclvl(ACC_VSFLSMLVL,vsflsm(1-nbdy,1-nbdy,k1n), &
+             'v',k,ind1,ind2,wghtsflx)
 
-          ! v-component of salt flux due to lateral diffusion [g*m/s^2]
-          call acclvl(ACC_VSFLLDLVL,vsflld(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
-        end do
-      end if
-    else
-      if (sum(ACC_VVELLVL  (1:nphy)+ACC_VFLXLVL  (1:nphy) &
-             +ACC_VTFLXLVL (1:nphy)+ACC_VSFLXLVL (1:nphy) &
-             +ACC_VMFLTDLVL(1:nphy)+ACC_VMFLSMLVL(1:nphy) &
-             +ACC_VTFLTDLVL(1:nphy)+ACC_VTFLSMLVL(1:nphy) &
-             +ACC_VTFLLDLVL(1:nphy)+ACC_VSFLTDLVL(1:nphy) &
-             +ACC_VSFLSMLVL(1:nphy)+ACC_VSFLLDLVL(1:nphy)) /= 0) then
-        do k = 1,kk
-          call diazlv('v',k,mm,nn,ind1,ind2,wghts,wghtsflx)
-
-          ! v-component of total velocity [m/s]
-          call acclvl(ACC_VVELLVL,vvel,'v',k,ind1,ind2,wghts)
-
-          ! v-component of mass flux [kg*m/s^2]
-          call acclvl(ACC_VFLXLVL,vflx(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
-
-          ! v-component of heat flux [K*kg*m/s^2]
-          call acclvl(ACC_VTFLXLVL,vtflx(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
-
-          ! v-component of salt flux [g*m/s^2]
-          call acclvl(ACC_VSFLXLVL,vsflx(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
-
-          ! v-component of mass flux due to thickness diffusion [kg*m/s^2]
-          call acclvl(ACC_VMFLTDLVL,vmfltd(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
-
-          ! v-component of mass flux due to submesoscale transport [kg*m/s^2]
-          call acclvl(ACC_VMFLSMLVL,vmflsm(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
-
-          ! v-component of heat flux due to thickness diffusion [K*kg*m/s^2]
-          call acclvl(ACC_VTFLTDLVL,vtfltd(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
-
-          ! v-component of heat flux due to submesoscale transport [K*kg*m/s^2]
-          call acclvl(ACC_VTFLSMLVL,vtflsm(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
-
-          ! v-component of heat flux due to lateral diffusion [K*kg*m/s^2]
-          call acclvl(ACC_VTFLLDLVL,vtflld(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
-
-          ! v-component of salt flux due to thickness diffusion [g*m/s^2]
-          call acclvl(ACC_VSFLTDLVL,vsfltd(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
-
-          ! v-component of salt flux due to submesoscale transport [g*m/s^2]
-          call acclvl(ACC_VSFLSMLVL,vsflsm(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
-
-          ! v-component of salt flux due to lateral diffusion [g*m/s^2]
-          call acclvl(ACC_VSFLLDLVL,vsflld(1-nbdy,1-nbdy,k1n), &
-               'v',k,ind1,ind2,wghtsflx)
-        end do
-      end if
+        ! v-component of salt flux due to lateral diffusion [g*m/s^2]
+        call acclvl(ACC_VSFLLDLVL,vsflld(1-nbdy,1-nbdy,k1n), &
+             'v',k,ind1,ind2,wghtsflx)
+      end do
     end if
 
-    if (vcoord_tag /= vcoord_isopyc_bulkml) then
-      if (sum(ACC_BFSQLVL(1:nphy)   +ACC_DIFDIALVL(1:nphy) &
-             +ACC_DIFVMOLVL(1:nphy) +ACC_DIFVHOLVL(1:nphy) &
-             +ACC_DIFVSOLVL(1:nphy) +ACC_DIFINTLVL(1:nphy) &
-             +ACC_DIFISOLVL(1:nphy) +ACC_TKELVL(1:nphy) &
-             +ACC_GLS_PSILVL(1:nphy)+ACC_PVLVL(1:nphy) &
-             +ACC_DZLVL(1:nphy)     ) /= 0) then
-        do k = 1,kk
-          call diazlv('p',k,mm,nn,ind1,ind2,wghts,wghtsflx)
+    if (sum(ACC_BFSQLVL(1:nphy)   +ACC_DIFDIALVL(1:nphy) &
+           +ACC_DIFVMOLVL(1:nphy) +ACC_DIFVHOLVL(1:nphy) &
+           +ACC_DIFVSOLVL(1:nphy) +ACC_DIFINTLVL(1:nphy) &
+           +ACC_DIFISOLVL(1:nphy) +ACC_TKELVL(1:nphy) &
+           +ACC_GLS_PSILVL(1:nphy)+ACC_PVLVL(1:nphy) &
+           +ACC_DZLVL(1:nphy)     ) /= 0) then
+      do k = 1,kk
+        call diazlv('p',k,mm,nn,ind1,ind2,wghts,wghtsflx)
 
-          ! buoyancy frequency squared [1/s^2]
-          call acclvl(ACC_BFSQLVL,bfsql,'p',k,ind1,ind2,wghts)
+        ! buoyancy frequency squared [1/s^2]
+        call acclvl(ACC_BFSQLVL,bfsql,'p',k,ind1,ind2,wghts)
 
-          ! layer interface diffusivity [m^2/s]
-          call acclvl(ACC_DIFINTLVL,difint,'p',k,ind1,ind2,wghts)
+        ! layer interface diffusivity [m^2/s]
+        call acclvl(ACC_DIFINTLVL,difint,'p',k,ind1,ind2,wghts)
 
-          ! isopycnal diffusivity [m^2/s]
-          call acclvl(ACC_DIFISOLVL,difiso,'p',k,ind1,ind2,wghts)
+        ! isopycnal diffusivity [m^2/s]
+        call acclvl(ACC_DIFISOLVL,difiso,'p',k,ind1,ind2,wghts)
 
-          ! vertical diffusivity (vcoord == 'isopyc_bulkml') [m^2/s]
-          call acclvl(ACC_DIFDIALVL,difdia,'p',k,ind1,ind2,wghts)
+        ! vertical diffusivity [m^2/s]
+        call acclvl(ACC_DIFDIALVL,difdia,'p',k,ind1,ind2,wghts)
 
-          ! vertical momentum diffusivity (vcoord /= 'isopyc_bulkml') [m^2/s]
-          call accilv(ACC_DIFVMOLVL,Kvisc_m,'p',k,ind1,ind2,wghts)
+        ! vertical momentum diffusivity [m^2/s]
+        call accilv(ACC_DIFVMOLVL,Kvisc_m,'p',k,ind1,ind2,wghts)
 
-          ! vertical heat diffusivity (vcoord /= 'isopyc_bulkml') [m^2/s]
-          call accilv(ACC_DIFVHOLVL,Kdiff_t,'p',k,ind1,ind2,wghts)
+        ! vertical heat diffusivity [m^2/s]
+        call accilv(ACC_DIFVHOLVL,Kdiff_t,'p',k,ind1,ind2,wghts)
 
-          ! vertical salt diffusivity (vcoord /= 'isopyc_bulkml') [m^2/s]
-          call accilv(ACC_DIFVSOLVL,Kdiff_s,'p',k,ind1,ind2,wghts)
+        ! vertical salt diffusivity [m^2/s]
+        call accilv(ACC_DIFVSOLVL,Kdiff_s,'p',k,ind1,ind2,wghts)
 
-          ! potential vorticity [s m-2]
-          call acclvl(ACC_PVLVL,pv_p,'p',k,ind1,ind2,wghts)
+        ! potential vorticity [s m-2]
+        call acclvl(ACC_PVLVL,pv_p,'p',k,ind1,ind2,wghts)
 
-          if (use_TRC .and. use_TKE) then
-            ! tke [m^2/s^2]
-            call acclvl(ACC_TKELVL,trc(1-nbdy,1-nbdy,k1m,itrtke),'p',k,ind1,ind2,wghts)
+        if (use_TRC .and. use_TKE) then
+          ! tke [m^2/s^2]
+          call acclvl(ACC_TKELVL,trc(1-nbdy,1-nbdy,k1m,itrtke),'p',k,ind1,ind2,wghts)
 
-            ! gls_psi [m^2/s^3]
-            call acclvl(ACC_GLS_PSILVL,trc(1-nbdy,1-nbdy,k1m,itrgls),'p',k,ind1,ind2,wghts)
+          ! gls_psi [m^2/s^3]
+          call acclvl(ACC_GLS_PSILVL,trc(1-nbdy,1-nbdy,k1m,itrgls),'p',k,ind1,ind2,wghts)
 
-          end if
-          ! layer thickness [m]
-          call acclvl(ACC_DZLVL,dz,'p',k,ind1,ind2,wghts)
+        end if
+        ! layer thickness [m]
+        call acclvl(ACC_DZLVL,dz,'p',k,ind1,ind2,wghts)
 
-        end do
-      end if
-    else
-      if (sum(ACC_SALNLVL(1:nphy)   +ACC_TEMPLVL(1:nphy) &
-             +ACC_BFSQLVL(1:nphy)   +ACC_DIFDIALVL(1:nphy) &
-             +ACC_DIFVMOLVL(1:nphy) +ACC_DIFVHOLVL(1:nphy) &
-             +ACC_DIFVSOLVL(1:nphy) +ACC_DIFINTLVL(1:nphy) &
-             +ACC_DIFISOLVL(1:nphy) +ACC_TKELVL(1:nphy) &
-             +ACC_GLS_PSILVL(1:nphy)+ACC_PVLVL(1:nphy) &
-             +ACC_DZLVL(1:nphy)     ) /= 0) then
-        do k = 1,kk
-          call diazlv('p',k,mm,nn,ind1,ind2,wghts,wghtsflx)
-
-          ! salinity [g/kg]
-          call acclvl(ACC_SALNLVL,saln(1-nbdy,1-nbdy,k1m),'p',k,ind1,ind2,wghts)
-
-          ! temperature [degC]
-          call acclvl(ACC_TEMPLVL,temp(1-nbdy,1-nbdy,k1m),'p',k,ind1,ind2,wghts)
-
-          ! buoyancy frequency squared [1/s^2]
-          call acclvl(ACC_BFSQLVL,bfsql,'p',k,ind1,ind2,wghts)
-
-          ! layer interface diffusivity [m^2/s]
-          call acclvl(ACC_DIFINTLVL,difint,'p',k,ind1,ind2,wghts)
-
-          ! isopycnal diffusivity [m^2/s]
-          call acclvl(ACC_DIFISOLVL,difiso,'p',k,ind1,ind2,wghts)
-
-          ! vertical diffusivity (vcoord == 'isopyc_bulkml') [m^2/s]
-          call acclvl(ACC_DIFDIALVL,difdia,'p',k,ind1,ind2,wghts)
-
-          ! vertical momentum diffusivity (vcoord /= 'isopyc_bulkml') [m^2/s]
-          call accilv(ACC_DIFVMOLVL,Kvisc_m,'p',k,ind1,ind2,wghts)
-
-          ! vertical heat diffusivity (vcoord /= 'isopyc_bulkml') [m^2/s]
-          call accilv(ACC_DIFVHOLVL,Kdiff_t,'p',k,ind1,ind2,wghts)
-
-          ! vertical salt diffusivity (vcoord /= 'isopyc_bulkml') [m^2/s]
-          call accilv(ACC_DIFVSOLVL,Kdiff_s,'p',k,ind1,ind2,wghts)
-
-          ! potential vorticity [s m-2]
-          call acclvl(ACC_PVLVL,pv_p,'p',k,ind1,ind2,wghts)
-
-          if (use_TRC .and. use_TKE) then
-            ! tke [m^2/s^2]
-            call acclvl(ACC_TKELVL,trc(1-nbdy,1-nbdy,k1m,itrtke),'p',k,ind1,ind2,wghts)
-
-            ! gls_psi [m^2/s^3]
-            call acclvl(ACC_GLS_PSILVL,trc(1-nbdy,1-nbdy,k1m,itrgls),'p',k,ind1,ind2,wghts)
-
-          end if
-          ! layer thickness [m]
-          call acclvl(ACC_DZLVL,dz,'p',k,ind1,ind2,wghts)
-
-        end do
-      end if
+      end do
     end if
 
     ! Accumulate vertical velocity
     do iogrp = 1,nphy
-      if (ACC_WFLX(iogrp)+ACC_WFLX2(iogrp)+ACC_WFLXLVL(iogrp) + ACC_WFLX2LVL(iogrp) /= 0) then
+      if (ACC_WFLX(iogrp)    + ACC_WFLX2(iogrp) &
+         +ACC_WFLXLVL(iogrp) + ACC_WFLX2LVL(iogrp) /= 0) then
          call diavfl(iogrp,m,n,mm,nn,k1m,k1n)
       end if
     end do
@@ -2766,12 +2496,8 @@ contains
       call ncdims('x',itdm)
       call ncdims('y',jtdm)
     end if
-    if (vcoord_tag /= vcoord_isopyc_bulkml) then
-      call ncdims('layer',kdm)
-      call ncdims('sigma',kdm)
-    else
-      call ncdims('sigma',kdm)
-    endif
+    call ncdims('layer',kdm)
+    call ncdims('sigma',kdm)
     call ncdims('depth',ddm)
     call ncdims('bounds',2)
     call ncdims('time',0)
@@ -2815,24 +2541,22 @@ contains
 
     ! Record vertical coordinate settings as global attributes.
     call ncattr('vcoord_type',trim(vcoord_type))
-    if (vcoord_tag /= vcoord_isopyc_bulkml) then
-      call ncattr('sigref_spec',trim(sigref_spec))
-      if (trim(sigref_spec) == 'function') then
-        if (sigref_adaption) then
-          call ncattr('sigref_adaption','.true.')
-        else
-          call ncattr('sigref_adaption','.false.')
-        endif
-        call ncputr('sigref_fun_spec_dsdz_bot', sigref_fun_spec%dsdz_bot)
-        call ncputr('sigref_fun_spec_sp1'     , sigref_fun_spec%sp1)
-        call ncputr('sigref_fun_spec_zp2'     , sigref_fun_spec%zp2)
-        call ncputr('sigref_fun_spec_zp3'     , sigref_fun_spec%zp3)
-        call ncputr('sigref_fun_spec_sp4'     , sigref_fun_spec%sp4)
-        call ncputr('sigref_fun_spec_z_top'   , sigref_fun_spec%z_top)
-        call ncputr('sigref_fun_spec_s_top'   , sigref_fun_spec%s_top)
-        call ncputr('sigref_fun_spec_z_bot'   , sigref_fun_spec%z_bot)
-        call ncputr('sigref_fun_spec_s_bot'   , sigref_fun_spec%s_bot)
+    call ncattr('sigref_spec',trim(sigref_spec))
+    if (trim(sigref_spec) == 'function') then
+      if (sigref_adaption) then
+        call ncattr('sigref_adaption','.true.')
+      else
+        call ncattr('sigref_adaption','.false.')
       endif
+      call ncputr('sigref_fun_spec_dsdz_bot', sigref_fun_spec%dsdz_bot)
+      call ncputr('sigref_fun_spec_sp1'     , sigref_fun_spec%sp1)
+      call ncputr('sigref_fun_spec_zp2'     , sigref_fun_spec%zp2)
+      call ncputr('sigref_fun_spec_zp3'     , sigref_fun_spec%zp3)
+      call ncputr('sigref_fun_spec_sp4'     , sigref_fun_spec%sp4)
+      call ncputr('sigref_fun_spec_z_top'   , sigref_fun_spec%z_top)
+      call ncputr('sigref_fun_spec_s_top'   , sigref_fun_spec%s_top)
+      call ncputr('sigref_fun_spec_z_bot'   , sigref_fun_spec%z_bot)
+      call ncputr('sigref_fun_spec_s_bot'   , sigref_fun_spec%s_bot)
     endif
 
     call definevar(irec(iogrp),iogrp,cmpflg,timeunits,calendar)
@@ -2842,24 +2566,16 @@ contains
     ! write auxillary dimension information
     if (irec(iogrp) == 1) then
       ! sigma levels
-      if (vcoord_tag /= vcoord_isopyc_bulkml) then
-        call ncwrt1('sigref','layer',sigref(1:kk))
-        call ncattr('long_name','Reference potential density')
-        call ncattr('standard_name','sea_water_sigma_theta')
-        call ncattr('units','kg m-3')
-        call ncattr('positive','down')
-        call ncwrt1('sigma','sigma',sigdia(1:kk))
-        call ncattr('long_name','Potential density')
-        call ncattr('standard_name','sea_water_sigma_theta')
-        call ncattr('units','kg m-3')
-        call ncattr('positive','down')
-      else
-        call ncwrt1('sigma','sigma',sigref(1:kk))
-        call ncattr('long_name','Potential density')
-        call ncattr('standard_name','sea_water_sigma_theta')
-        call ncattr('units','kg m-3')
-        call ncattr('positive','down')
-      endif
+      call ncwrt1('sigref','layer',sigref(1:kk))
+      call ncattr('long_name','Reference potential density')
+      call ncattr('standard_name','sea_water_sigma_theta')
+      call ncattr('units','kg m-3')
+      call ncattr('positive','down')
+      call ncwrt1('sigma','sigma',sigdia(1:kk))
+      call ncattr('long_name','Potential density')
+      call ncattr('standard_name','sea_water_sigma_theta')
+      call ncattr('units','kg m-3')
+      call ncattr('positive','down')
       ! zlevel
       call ncwrt1('depth','depth',depthslev)
       call ncattr('long_name','z level')
@@ -3001,11 +2717,6 @@ contains
          cmpflg,ivv,'v','tauy', &
          'Momentum flux received by ocean y-component',' ','N m-2')
 
-    call wrth2d(ACC_IDKEDT(iogrp),H2D_IDKEDT(iogrp),rnacc/alpha0,0., &
-         cmpflg,ip,'p','idkedt', &
-         'Mixed layer inertial kinetic energy tendency per unit area', &
-         ' ','kg s-3')
-
     call wrth2d(ACC_USTAR(iogrp),H2D_USTAR(iogrp),rnacc,0., &
          cmpflg,ip,'p','ustar','Friction velocity',' ','m s-1')
 
@@ -3014,42 +2725,6 @@ contains
 
     call wrth2d(ACC_ABSWND(iogrp),H2D_ABSWND(iogrp),rnacc,0., &
          cmpflg,ip,'p','abswnd','Absolute wind speed',' ','m s-1')
-
-    call wrth2d(ACC_MTKEUS(iogrp),H2D_MTKEUS(iogrp),rnacc/alpha0,0., &
-         cmpflg,ip,'p','mtkeus', &
-         'Mixed layer turbulent kinetic energy tendency '// &
-         'per unit area related to friction velocity', &
-         ' ','kg s-3')
-
-    call wrth2d(ACC_MTKENI(iogrp),H2D_MTKENI(iogrp),rnacc/alpha0,0., &
-         cmpflg,ip,'p','mtkeni', &
-         'Mixed layer turbulent kinetic energy tendency '// &
-         'per unit area related to near inertial motions', &
-         ' ','kg s-3')
-
-    call wrth2d(ACC_MTKEBF(iogrp),H2D_MTKEBF(iogrp),rnacc/alpha0,0., &
-         cmpflg,ip,'p','mtkebf', &
-         'Mixed layer turbulent kinetic energy tendency '// &
-         'per unit area related to buoyancy forcing', &
-         ' ','kg s-3')
-
-    call wrth2d(ACC_MTKERS(iogrp),H2D_MTKERS(iogrp),rnacc/alpha0,0., &
-         cmpflg,ip,'p','mtkers', &
-         'Mixed layer turbulent kinetic energy tendency '// &
-         'per unit area related to eddy restratification', &
-         ' ','kg s-3')
-
-    call wrth2d(ACC_MTKEPE(iogrp),H2D_MTKEPE(iogrp),rnacc/alpha0,0., &
-         cmpflg,ip,'p','mtkepe', &
-         'Mixed layer turbulent kinetic energy tendency '// &
-         'per unit area related to potential energy change', &
-         ' ','kg s-3')
-
-    call wrth2d(ACC_MTKEKE(iogrp),H2D_MTKEKE(iogrp),rnacc/alpha0,0., &
-         cmpflg,ip,'p','mtkeke', &
-         'Mixed layer turbulent kinetic energy tendency '// &
-         'per unit area related to kinetic energy change', &
-         ' ','kg s-3')
 
     call wrth2d(ACC_LAMULT(iogrp),H2D_LAMULT(iogrp),rnacc,0., &
          cmpflg,ip,'p','lamult','Langmuir enhancement factor',' ','1')
@@ -3117,9 +2792,6 @@ contains
 
     call wrth2d(ACC_T17D(iogrp),H2D_T17D(iogrp),rnacc,0., &
          cmpflg,ip,'p','t17d','17C isoterm depth',' ','m')
-
-    call wrth2d(ACC_BRNPD(iogrp),H2D_BRNPD(iogrp),rnacc/onem,0., &
-         cmpflg,ip,'p','brnpd','Brine plume depth',' ','m')
 
     call wrth2d(ACC_SSS(iogrp),H2D_SSS(iogrp),rnacc,0., &
          cmpflg,ip,'p','sss','Ocean surface salinity',' ','g kg-1')
@@ -3685,14 +3357,6 @@ contains
                'sea_water_age_since_surface_contact','year')
         end if
         if (lvl_idlage(iogrp) /= 0) then
-          if (vcoord_tag == vcoord_isopyc_bulkml) then
-            call inilvl(ACC_IDLAGELVL(iogrp),'p',0.)
-            do k = 1,kk
-              call diazlv('p',k,mm,nn,ind1,ind2,wghts,wghtsflx)
-              call acclvl(ACC_IDLAGELVL,trc(1-nbdy,1-nbdy,k1m,itriag),'p', &
-                   k,ind1,ind2,wghts)
-            end do
-          end if
           call msklvl(ACC_IDLAGELVL(iogrp),'p')
           call wrtlvl(ACC_IDLAGELVL(iogrp),LVL_IDLAGE(iogrp), &
                1.,0.,cmpflg,ip,'p','idlagelvl','Ideal age', &
@@ -5921,7 +5585,6 @@ contains
     call inih2d(ACC_RFIFLX(iogrp),'p',0.)
     call inih2d(ACC_SFL(iogrp),'p',0.)
     call inih2d(ACC_BRNFLX(iogrp),'p',0.)
-    call inih2d(ACC_BRNPD(iogrp),'p',0.)
     call inih2d(ACC_SURFLX(iogrp),'p',0.)
     call inih2d(ACC_SURRLX(iogrp),'p',0.)
     call inih2d(ACC_SALFLX(iogrp),'p',0.)
@@ -5929,13 +5592,6 @@ contains
     call inih2d(ACC_ABSWND(iogrp),'p',0.)
     call inih2d(ACC_USTAR(iogrp),'p',0.)
     call inih2d(ACC_USTAR3(iogrp),'p',0.)
-    call inih2d(ACC_IDKEDT(iogrp),'p',0.)
-    call inih2d(ACC_MTKEUS(iogrp),'p',0.)
-    call inih2d(ACC_MTKENI(iogrp),'p',0.)
-    call inih2d(ACC_MTKEBF(iogrp),'p',0.)
-    call inih2d(ACC_MTKERS(iogrp),'p',0.)
-    call inih2d(ACC_MTKEPE(iogrp),'p',0.)
-    call inih2d(ACC_MTKEKE(iogrp),'p',0.)
     call inih2d(ACC_LAMULT(iogrp),'p',0.)
     call inih2d(ACC_LASL(iogrp),'p',0.)
     call inih2d(ACC_FMLTFZ(iogrp),'p',0.)
@@ -6302,18 +5958,10 @@ contains
     if (frmt == 0) return
 
     ! Create dimension string
-    if (vcoord_tag /= vcoord_isopyc_bulkml) then
-      if (cmpflg == 1) then
-        dims = gridid(1:1)//'comp layer time'
-      else
-        dims = 'x y layer time'
-      end if
+    if (cmpflg == 1) then
+      dims = gridid(1:1)//'comp layer time'
     else
-      if (cmpflg == 1) then
-        dims = gridid(1:1)//'comp sigma time'
-      else
-        dims = 'x y sigma time'
-      end if
+      dims = 'x y layer time'
     end if
 
     ! Check output format
@@ -6437,76 +6085,6 @@ contains
     !      call ncattr('cell_measures','area: '//gridid(1:1)//'area')
 
   end subroutine wrtlvl
-
-
-
-  subroutine logh2d(pos,gridid,sfac,offs)
-  ! ------------------------------------------------------------------
-  ! Description: replace 2d field with log10(field)
-  ! ------------------------------------------------------------------
-
-    ! Arguments
-    real,      intent(in) :: sfac   ! scale factor to be applied before log10
-    real,      intent(in) :: offs   ! offset to be added before log10
-    integer,   intent(in) :: pos    ! field position in layer buffer
-    character, intent(in) :: gridid ! grid identifier ('p','u' or 'v')
-
-    ! Local variables
-    integer :: i,j,l
-    real :: epsil = 1e-11
-
-    ! Check whether field should be processed
-    if (pos == 0) return
-
-    if (gridid == 'u') then
-      !$omp parallel do private(l,i)
-      do j = 1,jj
-        do l = 1,isu(j)
-          do i = max(1,ifu(j,l)),min(ii,ilu(j,l))
-            if (phyh2d(i,j,pos) < epsil) then
-              phyh2d(i,j,pos) = 0.
-            else
-              phyh2d(i,j,pos) = log10(phyh2d(i,j,pos)*sfac+offs)
-            end if
-          end do
-        end do
-      end do
-      !$omp end parallel do
-    else if (gridid == 'v') then
-      !$omp parallel do private(l,i)
-      do j = 1,jj
-        do l = 1,isv(j)
-          do i = max(1,ifv(j,l)),min(ii,ilv(j,l))
-            if (phyh2d(i,j,pos) < epsil) then
-              phyh2d(i,j,pos) = 0.
-            else
-              phyh2d(i,j,pos) = log10(phyh2d(i,j,pos)*sfac+offs)
-            end if
-          end do
-        end do
-      end do
-      !$omp end parallel do
-    else if (gridid == 'p') then
-      !$omp parallel do private(l,i)
-      do j = 1,jj
-        do l = 1,isp(j)
-          do i = max(1,ifp(j,l)),min(ii,ilp(j,l))
-            if (phyh2d(i,j,pos) < epsil) then
-              phyh2d(i,j,pos) = 0.
-            else
-              phyh2d(i,j,pos) = log10(phyh2d(i,j,pos)*sfac+offs)
-            end if
-          end do
-        end do
-      end do
-      !$omp end parallel do
-    else
-      write (lp,*) 'cannot identify grid '//gridid//'!'
-      call xchalt('(logh2d)')
-      stop '(logh2d)'
-    end if
-
-  end subroutine logh2d
 
 
   subroutine loglyr(pos,gridid,sfac,offs)
@@ -6752,7 +6330,7 @@ contains
     character(len=19), intent(in) :: calendar
 
     ! Local variables
-    integer :: isize_lyr,nt,nat,km
+    integer :: isize_lyr,nt,nat
     character :: trcnm*80,trcnml*80
 
     call ncdefvar('time','time',ndouble,0)
@@ -6764,24 +6342,16 @@ contains
     call ncdefvar('time_bnds','bounds time',ndouble,0)
     if (irec == 1) then
       ! define sigma levels
-      if (vcoord_tag /= vcoord_isopyc_bulkml) then
-        call ncdefvar('sigref','layer',ndouble,0)
-        call ncattr('long_name','Reference potential density')
-        call ncattr('standard_name','sea_water_sigma_theta')
-        call ncattr('units','kg m-3')
-        call ncattr('positive','down')
-        call ncdefvar('sigma','sigma',ndouble,0)
-        call ncattr('long_name','Potential density')
-        call ncattr('standard_name','sea_water_sigma_theta')
-        call ncattr('units','kg m-3')
-        call ncattr('positive','down')
-      else
-        call ncdefvar('sigma','sigma',ndouble,0)
-        call ncattr('long_name','Potential density')
-        call ncattr('standard_name','sea_water_sigma_theta')
-        call ncattr('units','kg m-3')
-        call ncattr('positive','down')
-      end if
+      call ncdefvar('sigref','layer',ndouble,0)
+      call ncattr('long_name','Reference potential density')
+      call ncattr('standard_name','sea_water_sigma_theta')
+      call ncattr('units','kg m-3')
+      call ncattr('positive','down')
+      call ncdefvar('sigma','sigma',ndouble,0)
+      call ncattr('long_name','Potential density')
+      call ncattr('standard_name','sea_water_sigma_theta')
+      call ncattr('units','kg m-3')
+      call ncattr('positive','down')
       ! define zlevel
       call ncdefvar('depth','depth',ndouble,0)
       call ncattr('long_name','z level')
@@ -6808,11 +6378,7 @@ contains
       end if
     end if
 
-    if (vcoord_tag /= vcoord_isopyc_bulkml) then
-      isize_lyr=11
-    else
-      isize_lyr=1
-    end if
+    isize_lyr=11
 
     ! define 2d fields
     call ncdefvar3d(H2D_SIGMX(iogrp),cmpflg,'p','sigmx', &
@@ -6923,10 +6489,6 @@ contains
     call ncdefvar3d(H2D_TAUY(iogrp),cmpflg,'v','tauy', &
          'Momentum flux received by ocean y-component',' ','N m-2',0)
 
-    call ncdefvar3d(H2D_IDKEDT(iogrp),cmpflg,'p','idkedt', &
-         'Mixed layer inertial kinetic energy tendency per unit area', &
-         ' ','kg s-3',0)
-
     call ncdefvar3d(H2D_USTAR(iogrp),cmpflg,'p','ustar', &
          'Friction velocity',' ','m s-1',0)
 
@@ -6935,36 +6497,6 @@ contains
 
     call ncdefvar3d(H2D_ABSWND(iogrp),cmpflg,'p','abswnd', &
          'Absolute wind speed',' ','m s-1',0)
-
-    call ncdefvar3d(H2D_MTKEUS(iogrp),cmpflg,'p','mtkeus', &
-         'Mixed layer turbulent kinetic energy tendency '// &
-         'per unit area related to friction velocity', &
-         ' ','kg s-3',0)
-
-    call ncdefvar3d(H2D_MTKENI(iogrp),cmpflg,'p','mtkeni', &
-         'Mixed layer turbulent kinetic energy tendency '// &
-         'per unit area related to near inertial motions', &
-         ' ','kg s-3',0)
-
-    call ncdefvar3d(H2D_MTKEBF(iogrp),cmpflg,'p','mtkebf', &
-         'Mixed layer turbulent kinetic energy tendency '// &
-         'per unit area related to buoyancy forcing', &
-         ' ','kg s-3',0)
-
-    call ncdefvar3d(H2D_MTKERS(iogrp),cmpflg,'p','mtkers', &
-         'Mixed layer turbulent kinetic energy tendency '// &
-         'per unit area related to eddy restratification', &
-         ' ','kg s-3',0)
-
-    call ncdefvar3d(H2D_MTKEPE(iogrp),cmpflg,'p','mtkepe', &
-         'Mixed layer turbulent kinetic energy tendency '// &
-         'per unit area related to potential energy change', &
-         ' ','kg s-3',0)
-
-    call ncdefvar3d(H2D_MTKEKE(iogrp),cmpflg,'p','mtkeke', &
-         'Mixed layer turbulent kinetic energy tendency '// &
-         'per unit area related to kinetic energy change', &
-         ' ','kg s-3',0)
 
     call ncdefvar3d(H2D_LAMULT(iogrp),cmpflg,'p','lamult', &
          'Langmuir enhancement factor',' ','1',0)
@@ -7022,9 +6554,6 @@ contains
 
     call ncdefvar3d(H2D_T17D(iogrp),cmpflg,'p','t17d', &
          '17C isoterm depth',' ','m',0)
-
-    call ncdefvar3d(H2D_BRNPD(iogrp),cmpflg,'p','brnpd', &
-         'Brine plume depth',' ','m',0)
 
     call ncdefvar3d(H2D_SSS(iogrp),cmpflg,'p','sss', &
          'Ocean surface salinity',' ','g kg-1',0)

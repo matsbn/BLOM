@@ -72,7 +72,6 @@ def buildcpp(case):
     # Determine the CPP flags values needed to build the blom component
 
     ocn_grid = case.get_value("OCN_GRID")
-    turbclo = case.get_value("BLOM_TURBULENT_CLOSURE")
     tracers = case.get_value("BLOM_TRACER_MODULES")
     blom_atrc = case.get_value("BLOM_ATRC")
     pio_typename = case.get_value("PIO_TYPENAME", subgroup="OCN")
@@ -88,27 +87,8 @@ def buildcpp(case):
     if ocn_grid in ["gx1v5", "gx1v6", "tnx1v1", "tnx1v3", "tnx1v4", "tnx0.5v1", "tnx0.25v1", "tnx0.25v3", "tnx0.25v4", "tnx0.125v4"]:
         blom_cppdefs = blom_cppdefs + " -DLEVITUS2X"
 
-    if turbclo != "null" or tracers:
+    if tracers:
         blom_cppdefs = blom_cppdefs + " -DTRC"
-
-    if turbclo != "null":
-        twoeq = False
-        oneeq = False
-        for option in turbclo.split():
-            if option == "twoeq":
-                blom_cppdefs = blom_cppdefs + " -DTKE -DGLS"
-                twoeq = True
-            elif option == "oneeq":
-                blom_cppdefs = blom_cppdefs + " -DTKE"
-                oneeq = True
-            elif option == "advection":
-                blom_cppdefs = blom_cppdefs + " -DTKEADV"
-            elif option == "isodif":
-                blom_cppdefs = blom_cppdefs + " -DTKEIDF"
-            else:
-                expect(False, "Turbulent closure option {} is not recognized".format(option))
-        expect(twoeq or oneeq, "For turbulent closure either twoeq or oneeq must be provided as options")
-        expect(not twoeq or not oneeq, "Do not use both twoeq and oneeq as options for turbulent closure")
 
     if tracers:
         for module in tracers.split():

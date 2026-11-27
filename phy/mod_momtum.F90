@@ -1,6 +1,6 @@
 ! ------------------------------------------------------------------------------
 ! Copyright (C) 2000 HYCOM Consortium and contributors
-! Copyright (C) 2001-2025 Mats Bentsen, Lars Inge Enstad, Mehmet Ilicak,
+! Copyright (C) 2001-2026 Mats Bentsen, Lars Inge Enstad, Mehmet Ilicak,
 !                         Mariana Vertenstein
 ! This file is part of BLOM.
 !
@@ -30,7 +30,6 @@ module mod_momtum
                            onem, onemm
   use mod_time,      only: delt1, dlt
   use mod_xc
-  use mod_vcoord,    only: vcoord_tag, vcoord_isopyc_bulkml
   use mod_grid,      only: scqx, scqy, scpx, scpy, scux, scuy, &
                            scvx, scvy, scp2, scu2, scv2, scq2i, scp2i, &
                            scuxi, scvyi, corioq
@@ -150,7 +149,7 @@ contains
     ! Initialize arrays.
     ! ------------------------------------------------------------------
 
-    integer :: i,j,k,l
+    integer :: i,j,l
 
     defor1(:,:) = spval
     defor2(:,:) = spval
@@ -916,34 +915,14 @@ contains
 
       ! store wind forcing in -stress-
 
-      if (vcoord_tag == vcoord_isopyc_bulkml) then
-        if (k == 1) then
-          do j = 1,jj
-            do l = 1,isu(j)
-              do i = max(1,ifu(j,l)),min(ii,ilu(j,l))
-                stress(i,j) = -2.*taux(i,j)*grav*scux(i,j)/(p(i,j,2)+p(i-1,j,2))
-              end do
-            end do
-          end do
-        else
-          do j = 1,jj
-            do l = 1,isu(j)
-              do i = max(1,ifu(j,l)),min(ii,ilu(j,l))
-                stress(i,j) = 0.
-              end do
-            end do
-          end do
-        end if
-      else
-        do j = 1,jj
-          do l = 1,isu(j)
-            do i = max(1,ifu(j,l)),min(ii,ilu(j,l))
-              stress(i,j) = -(mu_nonloc(i,j,k)-mu_nonloc(i,j,k+1)) &
-                             *taux(i,j)*grav*scux(i,j)/max(onemm,dpu(i,j,km))
-            end do
+      do j = 1,jj
+        do l = 1,isu(j)
+          do i = max(1,ifu(j,l)),min(ii,ilu(j,l))
+            stress(i,j) = -(mu_nonloc(i,j,k)-mu_nonloc(i,j,k+1)) &
+                           *taux(i,j)*grav*scux(i,j)/max(onemm,dpu(i,j,km))
           end do
         end do
-      end if
+      end do
 
       do j = 1,jj
         do l = 1,isu(j)
@@ -1079,34 +1058,14 @@ contains
 
       ! store wind forcing in -stress-
 
-      if (vcoord_tag == vcoord_isopyc_bulkml) then
-        if (k == 1) then
-          do j = 1,jj
-            do l = 1,isv(j)
-              do i = max(1,ifv(j,l)),min(ii,ilv(j,l))
-                stress(i,j) = -2.*tauy(i,j)*grav*scvy(i,j)/(p(i,j,2)+p(i,j-1,2))
-              end do
-            end do
-          end do
-        else
-          do j = 1,jj
-            do l = 1,isv(j)
-              do i = max(1,ifv(j,l)),min(ii,ilv(j,l))
-                stress(i,j) = 0.
-              end do
-            end do
-          end do
-        end if
-      else
-        do j = 1,jj
-          do l = 1,isv(j)
-            do i = max(1,ifv(j,l)),min(ii,ilv(j,l))
-              stress(i,j) = -(mv_nonloc(i,j,k)-mv_nonloc(i,j,k+1)) &
-                             *tauy(i,j)*grav*scvy(i,j)/max(onemm,dpv(i,j,km))
-            end do
+      do j = 1,jj
+        do l = 1,isv(j)
+          do i = max(1,ifv(j,l)),min(ii,ilv(j,l))
+            stress(i,j) = -(mv_nonloc(i,j,k)-mv_nonloc(i,j,k+1)) &
+                           *tauy(i,j)*grav*scvy(i,j)/max(onemm,dpv(i,j,km))
           end do
         end do
-      end if
+      end do
 
       do j = 1,jj
         do l = 1,isv(j)

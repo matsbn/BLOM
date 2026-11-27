@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2021-2025 Mats Bentsen, Mehmet Ilicak
+! Copyright (C) 2021-2026 Mats Bentsen, Mehmet Ilicak
 !
 ! This file is part of BLOM.
 !
@@ -65,13 +65,11 @@ module mod_vcoord
       z_eps = 1.e-12_r8, &
       t_tol = 1.e-12_r8
    integer, parameter :: &
-      vcoord_isopyc_bulkml = 1, &  ! Vertical coordinate type: bulk surface
-                                   ! mixed layer with isopycnic layers below.
-      vcoord_cntiso_hybrid = 2, &  ! Vertical coordinate type: Hybrid
+      vcoord_cntiso_hybrid = 1, &  ! Vertical coordinate type: Hybrid
                                    ! coordinate with pressure coordinates
                                    ! towards the surface and continuous
                                    ! isopycnal below.
-      vcoord_plevel        = 3, &  ! Vertical coordinate type: pressure
+      vcoord_plevel        = 2, &  ! Vertical coordinate type: pressure
                                    ! coordinate.
       sra_tlev_num         = 12, & ! Number of time levels of yearly statistics
                                    ! for sigref adaptation.
@@ -79,7 +77,7 @@ module mod_vcoord
 
    ! Options with default values, modifiable by namelist.
    character(len = 80) :: &
-      vcoord_type            = 'isopyc_bulkml', &
+      vcoord_type            = 'cntiso_hybrid', &
       sigref_spec            = 'inicon', &
       plevel_spec            = 'inflation', &
       sigdia_spec            = 'inicon'
@@ -139,13 +137,13 @@ module mod_vcoord
       sigref_fun_spec_old, &      ! 
       sigref_fun_spec_new
 
-   public :: vcoord_type, vcoord_tag, vcoord_isopyc_bulkml, &
-             vcoord_cntiso_hybrid, vcoord_plevel, sra_tlev_num, sigref_spec, &
-             sigmar, sigint, sigref_fun_spec, sigref, plevel, sigdia, &
-             sigref_adaption, sra_massdc_colsum, sra_sigmassdc_colsum, &
-             sra_massgs_colsum, sra_dpml_sum, sra_sigmlb_sum, sra_dpml_clim, &
-             sra_sigmlb_clim, sra_sigref_sum, sra_s_bot_sum, sra_tlev_accnum, &
-             sra_accnum, sigref_fun_spec_old, sigref_fun_spec_new, &
+   public :: vcoord_type, vcoord_tag, vcoord_cntiso_hybrid, vcoord_plevel, &
+             sra_tlev_num, sigref_spec, sigmar, sigint, sigref_fun_spec, &
+             sigref, plevel, sigdia, sigref_adaption, sra_massdc_colsum, &
+             sra_sigmassdc_colsum, sra_massgs_colsum, sra_dpml_sum, &
+             sra_sigmlb_sum, sra_dpml_clim, sra_sigmlb_clim, sra_sigref_sum, &
+             sra_s_bot_sum, sra_tlev_accnum, sra_accnum, sigref_fun_spec_old, &
+             sigref_fun_spec_new, &
              readnml_vcoord, inivar_vcoord, extract_sigref, sigref_adapt
 
 contains
@@ -907,8 +905,6 @@ contains
 
       ! Resolve options.
       select case (trim(vcoord_type))
-         case ('isopyc_bulkml')
-            vcoord_tag = vcoord_isopyc_bulkml
          case ('cntiso_hybrid')
             vcoord_tag = vcoord_cntiso_hybrid
          case ('plevel')
@@ -920,93 +916,91 @@ contains
             call xcstop('(readnml_vcoord)')
                    stop '(readnml_vcoord)'
       end select
-      if (vcoord_tag /= vcoord_isopyc_bulkml) then
-         select case (trim(sigref_spec))
-            case ('inicon')
-            case ('function')
-               sigref(1:kdm) = sigma_fun(sigref_fun_spec,kdm)
-            case ('namelist')
-               k = 1
-               do while (sigref(k) /= spval)
-                  k = k + 1
-                  if (k > kdm_max) exit
-               enddo
-               if (k /= kdm + 1) then
-                  if (mnproc == 1) &
-                     write (lp,'(3a)') &
-                        ' readnml_vcoord: number of sigref values does not match vertical dimension!'
-                  call xcstop('(readnml_vcoord)')
-                         stop '(readnml_vcoord)'
-               endif
-            case default
+      select case (trim(sigref_spec))
+         case ('inicon')
+         case ('function')
+            sigref(1:kdm) = sigma_fun(sigref_fun_spec,kdm)
+         case ('namelist')
+            k = 1
+            do while (sigref(k) /= spval)
+               k = k + 1
+               if (k > kdm_max) exit
+            enddo
+            if (k /= kdm + 1) then
                if (mnproc == 1) &
-                  write (lp,'(3a)') ' readnml_vcoord: sigref_spec = ', &
-                                    trim(sigref_spec), ' is unsupported!'
+                  write (lp,'(3a)') &
+                     ' readnml_vcoord: number of sigref values does not match vertical dimension!'
                call xcstop('(readnml_vcoord)')
                       stop '(readnml_vcoord)'
-         end select
-         select case (trim(plevel_spec))
-            case ('inflation')
-               dpmin = dpmin_surface
-               plevel(1) = 0._r8
-               do k = 1, kk - 1
-                  plevel(k+1) = plevel(k) + dpmin
-                  dpmin = dpmin*dpmin_inflation_factor
-               enddo
-            case ('namelist')
-               k = 1
-               do while (plevel(k) /= spval)
-                  k = k + 1
-                  if (k > kdm_max) exit
-               enddo
-               if (k /= kdm + 1) then
-                  if (mnproc == 1) &
-                     write (lp,'(3a)') &
-                        ' readnml_vcoord: number of plevel values does not match vertical dimension!'
-                  call xcstop('(readnml_vcoord)')
-                  stop '(readnml_vcoord)'
-               endif
-               ! Change units from [m] to [kg m-1 s-2].
-               plevel(:) = plevel(:)*onem
-            case default
+            endif
+         case default
+            if (mnproc == 1) &
+               write (lp,'(3a)') ' readnml_vcoord: sigref_spec = ', &
+                                 trim(sigref_spec), ' is unsupported!'
+            call xcstop('(readnml_vcoord)')
+                   stop '(readnml_vcoord)'
+      end select
+      select case (trim(plevel_spec))
+         case ('inflation')
+            dpmin = dpmin_surface
+            plevel(1) = 0._r8
+            do k = 1, kk - 1
+               plevel(k+1) = plevel(k) + dpmin
+               dpmin = dpmin*dpmin_inflation_factor
+            enddo
+         case ('namelist')
+            k = 1
+            do while (plevel(k) /= spval)
+               k = k + 1
+               if (k > kdm_max) exit
+            enddo
+            if (k /= kdm + 1) then
                if (mnproc == 1) &
-                  write (lp,'(3a)') ' readnml_vcoord: plevel_spec = ', &
-                                    trim(plevel_spec), ' is unsupported!'
+                  write (lp,'(3a)') &
+                     ' readnml_vcoord: number of plevel values does not match vertical dimension!'
                call xcstop('(readnml_vcoord)')
                stop '(readnml_vcoord)'
-         end select
-         select case (trim(sigdia_spec))
-            case ('inicon')
-               if (trim(sigref_spec) /= 'inicon') then
-                  if (mnproc == 1) &
-                     write(lp,*) 'readnml_vcoord: sigdia_spec = inicon '// &
-                                 'requires sigref_spec = inicon'
-                  call xcstop('(readnml_vcoord)')
-                         stop '(readnml_vcoord)'
-               endif
-            case ('function')
-               sigdia(1:kdm) = sigma_fun(sigdia_fun_spec,kdm)
-            case ('namelist')
-               k = 1
-               do while (sigdia(k) /= spval)
-                  k = k + 1
-                  if (k > kdm_max) exit
-               enddo
-               if (k /= kdm + 1) then
-                  if (mnproc == 1) &
-                     write (lp,*) 'readnml_vcoord: number of sigdia values '// &
-                                  'does not match vertical dimension!'
-                  call xcstop('(readnml_vcoord)')
-                         stop '(readnml_vcoord)'
-               endif
-            case default
+            endif
+            ! Change units from [m] to [kg m-1 s-2].
+            plevel(:) = plevel(:)*onem
+         case default
+            if (mnproc == 1) &
+               write (lp,'(3a)') ' readnml_vcoord: plevel_spec = ', &
+                                 trim(plevel_spec), ' is unsupported!'
+            call xcstop('(readnml_vcoord)')
+            stop '(readnml_vcoord)'
+      end select
+      select case (trim(sigdia_spec))
+         case ('inicon')
+            if (trim(sigref_spec) /= 'inicon') then
                if (mnproc == 1) &
-                  write (lp,'(3a)') ' readnml_vcoord: sigdia_spec = ', &
-                                    trim(sigdia_spec), ' is unsupported!'
+                  write(lp,*) 'readnml_vcoord: sigdia_spec = inicon '// &
+                              'requires sigref_spec = inicon'
                call xcstop('(readnml_vcoord)')
                       stop '(readnml_vcoord)'
-         end select
-      endif
+            endif
+         case ('function')
+            sigdia(1:kdm) = sigma_fun(sigdia_fun_spec,kdm)
+         case ('namelist')
+            k = 1
+            do while (sigdia(k) /= spval)
+               k = k + 1
+               if (k > kdm_max) exit
+            enddo
+            if (k /= kdm + 1) then
+               if (mnproc == 1) &
+                  write (lp,*) 'readnml_vcoord: number of sigdia values '// &
+                               'does not match vertical dimension!'
+               call xcstop('(readnml_vcoord)')
+                      stop '(readnml_vcoord)'
+            endif
+         case default
+            if (mnproc == 1) &
+               write (lp,'(3a)') ' readnml_vcoord: sigdia_spec = ', &
+                                 trim(sigdia_spec), ' is unsupported!'
+            call xcstop('(readnml_vcoord)')
+                   stop '(readnml_vcoord)'
+      end select
 
    end subroutine readnml_vcoord
 
@@ -1017,8 +1011,7 @@ contains
 
       integer :: i, j, k, l
 
-      if (vcoord_tag == vcoord_isopyc_bulkml .or. &
-          trim(sigref_spec) == 'inicon') then
+      if (trim(sigref_spec) == 'inicon') then
          sigmar(:,:,:) = spval
       else
          !$omp parallel do private(i, k)
@@ -1070,8 +1063,7 @@ contains
       integer :: i, j, k, i1, j1
       logical :: sigref_found
 
-      if (vcoord_tag == vcoord_isopyc_bulkml .or. &
-          trim(sigref_spec) == 'inicon') then
+      if (trim(sigref_spec) == 'inicon') then
          !$omp parallel do private(i)
          do j = 1, jj
            do i = 1, ii
@@ -1099,8 +1091,7 @@ contains
          do k = 1, kk
             call xceget(sigref(k),sigmar(1-nbdy,1-nbdy,k),i1,j1)
          enddo
-         if (vcoord_tag == vcoord_isopyc_bulkml .or. &
-             trim(sigdia_spec) == 'inicon') sigdia(1:kk) = sigref(1:kk)
+         sigdia(1:kk) = sigref(1:kk)
       endif
       if (mnproc == 1) then
          write(lp,*) 'sigma layers = ',sigref(1:kk)

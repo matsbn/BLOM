@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2008-2025 Mats Bentsen, Mehmet Ilicak, Mariana Vertenstein
+! Copyright (C) 2008-2026 Mats Bentsen, Mehmet Ilicak, Mariana Vertenstein
 !
 ! This file is part of BLOM.
 !
@@ -34,7 +34,6 @@ module mod_blom_init
   use mod_barotp,          only: pvtrop
   use mod_pgforc,          only: pgfxm, pgfym, xixp, xixm, xiyp, xiym
   use mod_diffusion,       only: difiso
-  use mod_niw,             only: uml, vml, umlres, vmlres
   use mod_eos,             only: inieos
   use mod_swabs,           only: iniswa
   use mod_tmsmt,           only: initms
@@ -46,8 +45,7 @@ module mod_blom_init
   use mod_rdlim,           only: rdlim
   use mod_inifrc,          only: inifrc
   use mod_inivar,          only: inivar
-  use mod_vcoord,          only: vcoord_tag, vcoord_isopyc_bulkml, sigmar, &
-                                 extract_sigref
+  use mod_vcoord,          only: vcoord_tag, sigmar, extract_sigref
   use mod_ale_regrid_remap, only: init_ale_regrid_remap
   use mod_cppm,            only: init_cppm
   use mod_inigeo,          only: inigeo
@@ -206,7 +204,7 @@ contains
   ! ----------------------------------------------------------------------------
 
     ! Local variables.
-    integer :: i,j,k,l,m,n,mm,nn,k1m,k1n,mt,mmt,kn,km
+    integer :: i,j,k,l,m,n,mm,nn,k1m,k1n,kn,km
     real    :: q
 
     ! --------------------------------------------------------------------------
@@ -265,87 +263,39 @@ contains
     ! --------------------------------------------------------------------------
 
     call xctilr(dp, 1,2*kk, 3,3, halo_ps)
+    call xctilr(dpu, 1,2*kk, 3,3, halo_us)
+    call xctilr(dpv, 1,2*kk, 3,3, halo_vs)
 
-    if (vcoord_tag == vcoord_isopyc_bulkml) then
-
-      do mt = n,3-n,3-2*n
-        mmt = (mt-1)*kk
-
-        !$omp parallel do private(k,l,i)
-        do j = -2,jj+2
-          do k = 1,kk
-            do l = 1,isp(j)
-              do i = max(-2,ifp(j,l)),min(ii+2,ilp(j,l))
-                p(i,j,k+1) = p(i,j,k)+dp(i,j,k+mmt)
-              end do
-            end do
-          end do
-        end do
-        !$omp end parallel do
-
-        !$omp parallel do private(k,km,l,i,q)
-        do j = -1,jj+2
-          do k = 1,kk
-            km = k+mmt
-            do l = 1,isu(j)
-              do i = max(-1,ifu(j,l)),min(ii+2,ilu(j,l))
-                q = min(p(i,j,kk+1),p(i-1,j,kk+1))
-                dpu(i,j,km)= &
-                     .5*((min(q,p(i-1,j,k+1))-min(q,p(i-1,j,k))) &
-                     +(min(q,p(i  ,j,k+1))-min(q,p(i  ,j,k))))
-              end do
-            end do
-            do l = 1,isv(j)
-              do i = max(-1,ifv(j,l)),min(ii+2,ilv(j,l))
-                q = min(p(i,j,kk+1),p(i,j-1,kk+1))
-                dpv(i,j,km)= &
-                     .5*((min(q,p(i,j-1,k+1))-min(q,p(i,j-1,k))) &
-                     +(min(q,p(i,j  ,k+1))-min(q,p(i,j  ,k))))
-              end do
-            end do
-          end do
-        end do
-        !$omp end parallel do
-
-      end do
-
-    else
-
-      call xctilr(dpu, 1,2*kk, 3,3, halo_us)
-      call xctilr(dpv, 1,2*kk, 3,3, halo_vs)
-
-      !$omp parallel do private(k,km,l,i)
-      do j = -2,jj+2
-        do k = 1,kk
-          km = k+mm
-          do l = 1,isp(j)
-            do i = max(-2,ifp(j,l)),min(ii+2,ilp(j,l))
-              p(i,j,k+1) = p(i,j,k)+dp(i,j,km)
-            end do
+    !$omp parallel do private(k,km,l,i)
+    do j = -2,jj+2
+      do k = 1,kk
+        km = k+mm
+        do l = 1,isp(j)
+          do i = max(-2,ifp(j,l)),min(ii+2,ilp(j,l))
+            p(i,j,k+1) = p(i,j,k)+dp(i,j,km)
           end do
         end do
       end do
-      !$omp end parallel do
+    end do
+    !$omp end parallel do
 
-      !$omp parallel do private(k,kn,l,i)
-      do j = 1,jj
-        do k = 1,kk
-          kn = k+nn
-          do l = 1,isu(j)
-            do i = max(1,ifu(j,l)),min(ii,ilu(j,l))
-              pu(i,j,k+1) = pu(i,j,k)+dpu(i,j,kn)
-            end do
+    !$omp parallel do private(k,kn,l,i)
+    do j = 1,jj
+      do k = 1,kk
+        kn = k+nn
+        do l = 1,isu(j)
+          do i = max(1,ifu(j,l)),min(ii,ilu(j,l))
+            pu(i,j,k+1) = pu(i,j,k)+dpu(i,j,kn)
           end do
-          do l = 1,isv(j)
-            do i = max(1,ifv(j,l)),min(ii,ilv(j,l))
-              pv(i,j,k+1) = pv(i,j,k)+dpv(i,j,kn)
-            end do
+        end do
+        do l = 1,isv(j)
+          do i = max(1,ifv(j,l)),min(ii,ilv(j,l))
+            pv(i,j,k+1) = pv(i,j,k)+dpv(i,j,kn)
           end do
         end do
       end do
-      !$omp end parallel do
-
-    end if
+    end do
+    !$omp end parallel do
 
     ! --------------------------------------------------------------------------
     ! Initialize budget calculations.
@@ -368,14 +318,7 @@ contains
     call xctilr(pgfym, 1,2, 1,2, halo_vv)
     call xctilr(xiyp, 1,2, 1,2, halo_vs)
     call xctilr(xiym, 1,2, 1,2, halo_vs)
-    if (vcoord_tag == vcoord_isopyc_bulkml) then
-       call xctilr(uml, 1,4, 1,0, halo_uv)
-       call xctilr(vml, 1,4, 0,1, halo_vv)
-       call xctilr(umlres, 1,2, 1,0, halo_uv)
-       call xctilr(vmlres, 1,2, 0,1, halo_vv)
-    else
-       call xctilr(difiso, 1,kk, 1,1, halo_ps)
-    end if
+    call xctilr(difiso, 1,kk, 1,1, halo_ps)
 
     ! With arctic patch, switch xixp and xixm and xiyp and xiym in the halo
     ! region adjacent to the arctic grid intersection.

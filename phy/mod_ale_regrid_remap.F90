@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2021-2025 Mats Bentsen, Mehmet Ilicak
+! Copyright (C) 2021-2026 Mats Bentsen, Mehmet Ilicak
 !
 ! This file is part of BLOM.
 !
@@ -29,8 +29,7 @@ module mod_ale_regrid_remap
    use mod_time,      only: delt1
    use mod_xc
    use mod_grid,      only: scuy, scvx, scp2, scuxi, scvyi, scp2i
-   use mod_vcoord,    only: vcoord_tag, vcoord_isopyc_bulkml, &
-                            vcoord_cntiso_hybrid, vcoord_plevel, &
+   use mod_vcoord,    only: vcoord_tag, vcoord_cntiso_hybrid, vcoord_plevel, &
                             sigmar, sigint, plevel
    use mod_eos,       only: sig, dsigdt, dsigds
    use mod_state,     only: u, v, dp, dpu, dpv, temp, saln, sigma, p, pu, pv, &
@@ -1201,9 +1200,6 @@ contains
          regrid_method, k_range_plevel, regrid_nudge_ts, stab_fac_limit, &
          dpvar_fac, smooth_diff_max, dktzu, dktzl
 
-      ! Return if ALE method is not required.
-      if (vcoord_tag == vcoord_isopyc_bulkml) return
-
       ! Read variables in the namelist group 'ale_regrid_remap'.
       if (mnproc == 1) then
          nml_fname = 'ocn_in'//trim(inst_suffix)
@@ -1360,10 +1356,6 @@ contains
    ! ---------------------------------------------------------------------------
 
       integer :: i, j, k, nt, errstat
-
-      ! Only do the initialization if the vertical coordinate require the ALE
-      ! approach.
-      if (vcoord_tag == vcoord_isopyc_bulkml) return
 
       ! Local number of tracers where temperature and salinity is added to the
       ! ntr parameter.
@@ -1641,8 +1633,7 @@ contains
 
          ! If requested, prepare neutral diffusion.
          if (j >= jlb_ndiff_prep) &
-            call ndiff_prep_jslice(p_src_js, ksmx_js, &
-                                   tpc_src_js, t_srcdi_js, &
+            call ndiff_prep_jslice(p_src_js, ksmx_js, t_srcdi_js, &
                                    p_dst_js, kdmx_js, p_srcdi_js, &
                                    drhodt_srcdi_js, drhods_srcdi_js, &
                                    flxconv_js, &

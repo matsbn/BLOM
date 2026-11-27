@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2008-2025 Mats Bentsen, Mehmet Ilicak, Mariana Vertenstein
+! Copyright (C) 2008-2026 Mats Bentsen, Mehmet Ilicak, Mariana Vertenstein
 !
 ! This file is part of BLOM.
 !
@@ -27,7 +27,7 @@ module mod_blom_step
   use mod_timing,          only: timer_start, timer_stop, timer_reset, &
                                  timer_statistics, timer_group_time
   use mod_xc,              only: lp, kk, mnproc, xctilr, xcsum
-  use mod_vcoord,          only: vcoord_tag, vcoord_isopyc_bulkml, sigref_adapt
+  use mod_vcoord,          only: sigref_adapt
   use mod_ale_regrid_remap, only: ale_regrid_remap, ale_remap_diazlv
   use mod_ale_vdiff,       only: ale_vdifft, ale_vdiffm
   use mod_swabs,           only: updswa
@@ -37,26 +37,22 @@ module mod_blom_step
   use mod_pbcor,           only: pbcor1, pbcor2
   use mod_pgforc,          only: pgforc
   use mod_momtum,          only: momtum
-  use mod_mxlayr,          only: mxlayr
   use mod_barotp,          only: barotp
   use mod_cmnfld_routines, only: cmnfld_bfsqi_ale, cmnfld1, cmnfld2
   use mod_forcing,         only: fwbbal
   use mod_budget,          only: budget_sums, budget_output
   use mod_eddtra,          only: eddtra
   use mod_momtum,          only: momtum
-  use mod_difest,          only: difest_isobml, difest_lateral_hybrid, &
-                                 difest_vertical_hybrid
+  use mod_difest,          only: difest_lateral_hybrid, difest_vertical_hybrid
   use mod_chkvar,          only: chkvar
   use mod_dia,             only: diaacc, diaout_alarms, diaout, &
                                  rstann, rstmon, rstfrq, diagmon_phy, &
                                  alarm_phy, nphy
-  use mod_diapfl,          only: diapfl
   use mod_state,           only: temp, saln, dp, init_fluxes
   use mod_thermf,          only: thermf
   use mod_getfrc,          only: getfrc
   use mod_diffus,          only: diffus
   use mod_sfcstr,          only: sfcstr
-  use mod_convec,          only: convec
   use mod_wdiflx,          only: wdiflx
   use mod_restart,         only: restart_write
   use mod_tracers_update,  only: updtrc
@@ -78,7 +74,7 @@ contains
 
     ! Local variables
     real    :: total_step_time
-    integer :: i,m,n,mm,nn,k1m,k1n,iogrp
+    integer :: m,n,mm,nn,k1m,k1n,iogrp
     logical :: update_flux_halos,wrtrst
 
     call timer_start('blom_step')
@@ -126,39 +122,32 @@ contains
     call tmsmt1(nn)
     call timer_stop('blom_step','tmsmt1')
 
-    if (vcoord_tag /= vcoord_isopyc_bulkml) then
-      call ale_regrid_remap(m,n,mm,nn,k1m,k1n)
-      call timer_stop('blom_step','ale_regrid_remap')
-      call budget_sums(2,n,nn)
-      call timer_stop('blom_step','budget_sg2')
-    end if
+    call ale_regrid_remap(m,n,mm,nn,k1m,k1n)
+    call timer_stop('blom_step','ale_regrid_remap')
+
+    call budget_sums(2,n,nn)
+    call timer_stop('blom_step','budget_sg2')
 
     call cmnfld2(m,n,mm,nn,k1m,k1n)
     call timer_stop('blom_step','cmnfld2')
 
-    if (vcoord_tag == vcoord_isopyc_bulkml) then
-      call difest_isobml(m,n,mm,nn,k1m,k1n)
-      call timer_stop('blom_step','difest_isobml')
-    else
-      call difest_lateral_hybrid(m,n,mm,nn,k1m,k1n)
-      call timer_stop('blom_step','difest_lateral_hybrid')
-    end if
+    call difest_lateral_hybrid(m,n,mm,nn,k1m,k1n)
+    call timer_stop('blom_step','difest_lateral_hybrid')
+
     call eddtra(m,n,mm,nn,k1m,k1n)
     call timer_stop('blom_step','eddtra')
+
     call advect(m,n,mm,nn,k1m,k1n)
     call timer_stop('blom_step','advect')
+
     call pbcor1(m,n,mm,nn,k1m,k1n)
     call timer_stop('blom_step','pbcor1')
+
     call diffus(m,n,mm,nn,k1m,k1n)
     call timer_stop('blom_step','diffus')
 
-    if (vcoord_tag == vcoord_isopyc_bulkml) then
-      call budget_sums(2,n,nn)
-      call timer_stop('blom_step','budget_sg3')
-    else
-      call budget_sums(3,n,nn)
-      call timer_stop('blom_step','budget_sg4')
-    end if
+    call budget_sums(3,n,nn)
+    call timer_stop('blom_step','budget_sg4')
 
     call sfcstr(m,n,mm,nn,k1m,k1n)
     call timer_stop('blom_step','sfcstr')
@@ -169,42 +158,26 @@ contains
     call momtum(m,n,mm,nn,k1m,k1n)
     call timer_stop('blom_step','momtum')
 
-    if (vcoord_tag == vcoord_isopyc_bulkml) then
-
-      call convec(m,n,mm,nn,k1m,k1n)
-      call timer_stop('blom_step','convec')
-
-      call budget_sums(3,n,nn)
-      call timer_stop('blom_step','budget_sg5')
-
-      call diapfl(n,nn,k1n)
-      call timer_stop('blom_step','diapfl')
-
-      call budget_sums(4,n,nn)
-      call timer_stop('blom_step','budget_sg6')
-
-    end if
-
     call thermf(m,n,mm,nn,k1m,k1n)
     call timer_stop('blom_step','thermf')
 
-    if (vcoord_tag == vcoord_isopyc_bulkml) then
-      call mxlayr(m,n,mm,nn,k1m,k1n)
-      call timer_stop('blom_step','mxlayr')
-    else
-      call cmnfld_bfsqi_ale(m,n,mm,nn,k1m,k1n)
-      call timer_stop('blom_step','cmnfld_bfsqi_ale')
-      call ale_forcing(m,n,mm,nn,k1m,k1n)
-      call timer_stop('blom_step','ale_forcing')
-      call difest_vertical_hybrid(m,n,mm,nn,k1m,k1n)
-      call timer_stop('blom_step','difest_vertical_hybrid')
-      call ale_vdifft(m,n,mm,nn,k1m,k1n)
-      call timer_stop('blom_step','ale_vdifft')
-      call ale_vdiffm(m,n,mm,nn,k1m,k1n)
-      call timer_stop('blom_step','ale_vdiffm')
-      call budget_sums(4,n,nn)
-      call timer_stop('blom_step','budget_sg7')
-    end if
+    call cmnfld_bfsqi_ale(m,n,mm,nn,k1m,k1n)
+    call timer_stop('blom_step','cmnfld_bfsqi_ale')
+
+    call ale_forcing(m,n,mm,nn,k1m,k1n)
+    call timer_stop('blom_step','ale_forcing')
+
+    call difest_vertical_hybrid(m,n,mm,nn,k1m,k1n)
+    call timer_stop('blom_step','difest_vertical_hybrid')
+
+    call ale_vdifft(m,n,mm,nn,k1m,k1n)
+    call timer_stop('blom_step','ale_vdifft')
+
+    call ale_vdiffm(m,n,mm,nn,k1m,k1n)
+    call timer_stop('blom_step','ale_vdiffm')
+
+    call budget_sums(4,n,nn)
+    call timer_stop('blom_step','budget_sg7')
 
     if (use_TRC) then
       ! update tracer due to non-passive processes
@@ -268,9 +241,7 @@ contains
 
     call diaout_alarms
 
-    if (vcoord_tag /= vcoord_isopyc_bulkml) then
-      call ale_remap_diazlv(m,n,mm,nn,k1m,k1n)
-    end if
+    call ale_remap_diazlv(m,n,mm,nn,k1m,k1n)
 
     call diaout(m,n,mm,nn,k1m,k1n)
 

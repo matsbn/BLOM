@@ -134,8 +134,6 @@
       <value>unset</value>
       <value ocn_grid="tnx2v1">$DIN_LOC_ROOT/ocn/blom/inicon/woa18_decav_ts13_01_tnx2v1_20250514.nc</value>
       <value ocn_grid="tnx1v4">$DIN_LOC_ROOT/ocn/blom/inicon/woa18_decav_ts13_01_tnx1v4_20250514.nc</value>
-      <value ocn_grid="tnx2v1" blom_vcoord="isopyc_bulkml">$DIN_LOC_ROOT/ocn/blom/inicon/inicon_tnx2v1_20130419.nc</value>
-      <value ocn_grid="tnx1v4" blom_vcoord="isopyc_bulkml">$DIN_LOC_ROOT/ocn/blom/inicon/inicon_tnx1v4_20170622.nc</value>
       <value ocn_grid="tnx0.5v1">$DIN_LOC_ROOT/ocn/blom/inicon/inicon_tnx0.5v1_20240702.nc</value>
       <value ocn_grid="tnx0.25v4">$DIN_LOC_ROOT/ocn/blom/inicon/inicon_tnx0.25v4_20170623.nc</value>
       <value ocn_grid="tnx0.125v4">$DIN_LOC_ROOT/ocn/blom/inicon/inicon_tnx0.125v4_20230318.nc</value>
@@ -152,7 +150,6 @@
     <values>
       <value>.false.</value>
       <value comp_interface="nuopc">.false.</value>
-      <value comp_interface="nuopc" blom_vcoord="isopyc_bulkml">.false.</value>
     </values>
     <desc>if .true., use NUOPC capability to read WOA climatology</desc>
   </entry>
@@ -380,7 +377,6 @@
     <group>limits</group>
     <values>
       <value>dynamic enthalpy</value>
-      <value blom_vcoord="isopyc_bulkml">geopotential</value>
     </values>
     <desc>Pressure gradient force method. Valid options: 'geopotential', 'dynamic enthalpy'</desc>
   </entry>
@@ -391,7 +387,6 @@
     <group>limits</group>
     <values>
       <value>dluc</value>
-      <value blom_vcoord="isopyc_bulkml">uc</value>
     </values>
     <desc>Baroclinic mass flux correction method. Valid methods:</desc>
   </entry>
@@ -402,7 +397,6 @@
     <group>limits</group>
     <values>
       <value>cppm</value>
-      <value blom_vcoord="isopyc_bulkml">remap</value>
     </values>
     <desc>Advection method. Valid methods: 'remap', 'cppm'.</desc>
   </entry>
@@ -443,7 +437,6 @@
     <group>limits</group>
     <values>
       <value>bod23</value>
-      <value blom_vcoord="isopyc_bulkml">fox08</value>
     </values>
     <desc>Mixed layer restratification method</desc>
   </entry>
@@ -454,10 +447,6 @@
     <group>limits</group>
     <values>
       <value>.09</value>
-      <value ocn_grid="tnx2v1"    blom_vcoord="isopyc_bulkml"              >.5</value>
-      <value ocn_grid="tnx1v4"    blom_vcoord="isopyc_bulkml" ocn_ncpl="24">.5</value>
-      <value ocn_grid="tnx0.5v1"  blom_vcoord="isopyc_bulkml" ocn_ncpl="24">.5</value>
-      <value ocn_grid="tnx0.25v4" blom_vcoord="isopyc_bulkml">1.0</value>
     </values>
     <desc>Efficiency factor for the restratification by mixed layer</desc>
   </entry>
@@ -572,36 +561,6 @@
     <desc>Maximum ratio between mixed and boundary layer depths in restratification parameterizations []</desc>
   </entry>
 
-  <entry id="mlrttp">
-    <type>char</type>
-    <category>limits</category>
-    <group>limits</group>
-    <values>
-      <value>constant</value>
-    </values>
-    <desc>Type of mixed layer restratification time scale. Valid</desc>
-  </entry>
-
-  <entry id="rm0">
-    <type>real</type>
-    <category>limits</category>
-    <group>limits</group>
-    <values>
-      <value>1.2</value>
-    </values>
-    <desc>Efficiency factor of wind TKE generation in the Oberhuber</desc>
-  </entry>
-
-  <entry id="rm5">
-    <type>real</type>
-    <category>limits</category>
-    <group>limits</group>
-    <values>
-      <value>0.</value>
-    </values>
-    <desc>Efficiency factor of TKE generation by momentum</desc>
-  </entry>
-
   <entry id="tdfile" is_inputdata="yes">
     <type>char</type>
     <category>limits</category>
@@ -620,44 +579,12 @@
     </desc>
   </entry>
 
-  <entry id="niwgf">
-    <type>real</type>
-    <category>limits</category>
-    <group>limits</group>
-    <values>
-      <value>0.</value>
-      <value ocn_grid="tnx1v4" ocn_ncpl="24">.4</value>
-    </values>
-    <desc>Global factor applied to the energy input by near-intertial</desc>
-  </entry>
-
-  <entry id="niwbf">
-    <type>real</type>
-    <category>limits</category>
-    <group>limits</group>
-    <values>
-      <value>.35</value>
-    </values>
-    <desc>Fraction of near-inertial energy dissipated in the boundary</desc>
-  </entry>
-
-  <entry id="niwlf">
-    <type>real</type>
-    <category>limits</category>
-    <group>limits</group>
-    <values>
-      <value>.5</value>
-    </values>
-    <desc>Fraction of near-inertial energy dissipated locally beneath</desc>
-  </entry>
-
   <entry id="swamth">
     <type>char</type>
     <category>limits</category>
     <group>limits</group>
     <values>
       <value>chlorophyll_ohl03</value>
-      <value blom_vcoord="isopyc_bulkml">jerlov</value>
     </values>
     <desc>Shortwave radiation absorption method. Valid methods: 'top-layer', 'jerlov', 'chlorophyll_ma94', 'chlorophyll_ohl03', 'spatial_frac_attlen'</desc>
   </entry>
@@ -728,7 +655,6 @@
     <values>
       <value>0.</value>
       <value blom_coupling="partial">60.</value>
-      <value blom_coupling="partial" blom_vcoord="isopyc_bulkml">6.</value>
     </values>
     <desc>e-folding time scale (days) for SSS relax., if 0 no relax.</desc>
   </entry>
@@ -748,10 +674,7 @@
     <category>limits</category>
     <group>limits</group>
     <values>
-      <value>1.</value>
-      <value blom_coupling="partial" blom_vcoord="isopyc_bulkml">1.</value>
-      <value blom_coupling="partial" blom_vcoord="cntiso_hybrid">10.</value>
-      <value blom_coupling="partial" blom_vcoord="plevel"       >10.</value>
+      <value>10.</value>
     </values>
     <desc>Maximum mixed layer depth for e-folding SSS relaxation (m)</desc>
   </entry>
@@ -997,7 +920,7 @@
     <values>
       <value>$BLOM_VCOORD</value>
     </values>
-    <desc>Vertical coordinate type. Valid types: 'isopyc_bulkml', 'cntiso_hybrid', 'plevel'</desc>
+    <desc>Vertical coordinate type. Valid types: 'cntiso_hybrid', 'plevel'</desc>
   </entry>
 
   <entry id="sigref_spec">
@@ -1006,7 +929,6 @@
     <group>vcoord</group>
     <values>
       <value>function</value>
-      <value blom_vcoord="isopyc_bulkml">inicon</value>
     </values>
     <desc>Reference potential density specification: Valid specs.: 'inicon', 'function', 'namelist'</desc>
   </entry>
@@ -1028,7 +950,6 @@
     <group>vcoord</group>
     <values>
       <value>function</value>
-      <value blom_vcoord="isopyc_bulkml">inicon</value>
     </values>
     <desc>Diagnostic potential density specification: Valid specs.: 'inicon', 'function', 'namelist'</desc>
   </entry>
@@ -1720,7 +1641,6 @@
     <group>diffusion</group>
     <values>
       <value>.true.</value>
-      <value blom_vcoord="isopyc_bulkml">.false.</value>
     </values>
     <desc>If true, apply lateral smoothing of isopycnal and interface diffusivities</desc>
   </entry>
@@ -1731,7 +1651,6 @@
     <group>diffusion</group>
     <values>
       <value>0.7</value>
-      <value blom_vcoord="isopyc_bulkml">1.2</value>
     </values>
     <desc>Critical gradient Richardson number for shear driven vertical mixing</desc>
   </entry>
@@ -1762,7 +1681,6 @@
     <group>diffusion</group>
     <values>
       <value>1.2e-5</value>
-      <value blom_vcoord="isopyc_bulkml">1.e-5</value>
     </values>
     <desc>Background diapycnal diffusivity (m**2/s)</desc>
   </entry>
@@ -1793,7 +1711,6 @@
     <group>diffusion</group>
     <values>
       <value>.35</value>
-      <value blom_vcoord="isopyc_bulkml">.06</value>
     </values>
     <desc>Internal wave dissipation factor under sea ice</desc>
   </entry>
@@ -1855,8 +1772,6 @@
     <group>diffusion</group>
     <values>
       <value>neutral</value>
-      <value blom_vcoord="isopyc_bulkml">layer</value>
-      <value blom_vcoord="isopyc_bulkml" ocn_grid="tnx0.125v4">layer</value>
       <value blom_vcoord="cntiso_hybrid" ocn_grid="tnx0.125v4">layer</value>
     </values>
     <desc>Type of lateral tracer eddy diffusion: Valid methods:</desc>
@@ -2119,19 +2034,6 @@
     <desc>brine flux [kg m-2 s-1]</desc>
   </entry>
 
-  <entry id="h2d_brnpd">
-    <type>integer(3)</type>
-    <category>diaphy</category>
-    <group>diaphy</group>
-    <values>
-      <value>0,4,0</value>
-      <value is_test="yes">4,4,0</value>
-      <value is_test="yes" empty_hist="yes">0,0,0</value>
-      <value blom_output_size="spinup">0,4,0</value>
-    </values>
-    <desc>brine plume depth [m]</desc>
-  </entry>
-
   <entry id="h2d_dfl">
     <type>integer(3)</type>
     <category>diaphy</category>
@@ -2234,19 +2136,6 @@
       <value blom_output_size="spinup">0,0,0</value>
     </values>
     <desc>ice age [d]</desc>
-  </entry>
-
-  <entry id="h2d_idkedt">
-    <type>integer(3)</type>
-    <category>diaphy</category>
-    <group>diaphy</group>
-    <values>
-      <value>0,4,0</value>
-      <value is_test="yes">4,4,0</value>
-      <value is_test="yes" empty_hist="yes">0,0,0</value>
-      <value blom_output_size="spinup">0,4,0</value>
-    </values>
-    <desc>mixed layer inertial kinetic energy tendency [kg s-3]</desc>
   </entry>
 
   <entry id="h2d_lamult">
@@ -2416,84 +2305,6 @@
       <value blom_output_size="spinup">0,0,0</value>
     </values>
     <desc>mixed layer thickness squared defined by de Boyer Montégut et al. (2004) [m2]</desc>
-  </entry>
-
-  <entry id="h2d_mtkeus">
-    <type>integer(3)</type>
-    <category>diaphy</category>
-    <group>diaphy</group>
-    <values>
-      <value>0,4,0</value>
-      <value is_test="yes">4,4,0</value>
-      <value is_test="yes" empty_hist="yes">0,0,0</value>
-      <value blom_output_size="spinup">0,4,0</value>
-    </values>
-    <desc>mixed layer TKE tendency related to friction velocity [kg s-3]</desc>
-  </entry>
-
-  <entry id="h2d_mtkeni">
-    <type>integer(3)</type>
-    <category>diaphy</category>
-    <group>diaphy</group>
-    <values>
-      <value>0,4,0</value>
-      <value is_test="yes">4,4,0</value>
-      <value is_test="yes" empty_hist="yes">0,0,0</value>
-      <value blom_output_size="spinup">0,4,0</value>
-    </values>
-    <desc>mixed layer TKE tendency related to near inertial mot. [kg s-3]</desc>
-  </entry>
-
-  <entry id="h2d_mtkebf">
-    <type>integer(3)</type>
-    <category>diaphy</category>
-    <group>diaphy</group>
-    <values>
-      <value>0,4,0</value>
-      <value is_test="yes">4,4,0</value>
-      <value is_test="yes" empty_hist="yes">0,0,0</value>
-      <value blom_output_size="spinup">0,4,0</value>
-    </values>
-    <desc>mixed layer TKE tendency related to buoyancy forcing [kg s-3]</desc>
-  </entry>
-
-  <entry id="h2d_mtkers">
-    <type>integer(3)</type>
-    <category>diaphy</category>
-    <group>diaphy</group>
-    <values>
-      <value>0,4,0</value>
-      <value is_test="yes">4,4,0</value>
-      <value is_test="yes" empty_hist="yes">0,0,0</value>
-      <value blom_output_size="spinup">0,4,0</value>
-    </values>
-    <desc>mixed layer TKE tendency related to eddy restrat. [kg s-3]</desc>
-  </entry>
-
-  <entry id="h2d_mtkepe">
-    <type>integer(3)</type>
-    <category>diaphy</category>
-    <group>diaphy</group>
-    <values>
-      <value>0,4,0</value>
-      <value is_test="yes">4,4,0</value>
-      <value is_test="yes" empty_hist="yes">0,0,0</value>
-      <value blom_output_size="spinup">0,4,0</value>
-    </values>
-    <desc>mixed layer TKE tendency related to pot. energy change [kg s-3]</desc>
-  </entry>
-
-  <entry id="h2d_mtkeke">
-    <type>integer(3)</type>
-    <category>diaphy</category>
-    <group>diaphy</group>
-    <values>
-      <value>0,4,0</value>
-      <value is_test="yes">4,4,0</value>
-      <value is_test="yes" empty_hist="yes">0,0,0</value>
-      <value blom_output_size="spinup">0,4,0</value>
-    </values>
-    <desc>mixed layer TKE tendency related to kin. energy change [kg s-3]</desc>
   </entry>
 
   <entry id="h2d_mty">

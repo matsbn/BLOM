@@ -77,20 +77,8 @@
 !            (m**2/s**2) (f)
 ! MLBL_MAX_RATIO   : Maximum ratio between mixed and boundary layer
 !                    depths in restratification parameterizations () (f)
-! MLRTTP   : Type of mixed layer restratification time scale. Valid
-!            types: 'variable', 'constant', 'limited' (a)
-! RM0      : Efficiency factor of wind TKE generation in the Oberhuber
-!            (1993) TKE closure () (f)
-! RM5      : Efficiency factor of TKE generation by momentum
-!            entrainment in the Oberhuber (1993) TKE closure () (f)
 ! TDFILE   : Name of file containing tidal wave energy dissipation
 !            divided by by bottom buoyancy frequency (a)
-! NIWGF    : Global factor applied to the energy input by near-intertial
-!            motions () (f)
-! NIWBF    : Fraction of near-inertial energy dissipated in the boundary
-!            layer () (f)
-! NIWLF    : Fraction of near-inertial energy dissipated locally beneath
-!            the boundary layer () (f)
 ! SWAMTH   : Shortwave radiation absorption method. Valid methods:
 !            'top-layer', 'jerlov', 'chlorophyll_ma94', 'chlorophyll_ohl03',
 !            'spatial_frac_attlen' (a)

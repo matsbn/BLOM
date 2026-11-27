@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2024-2025 Mats Bentsen, Mehmet Ilicak, Mariana Vertenstein
+! Copyright (C) 2024-2026 Mats Bentsen, Mehmet Ilicak, Mariana Vertenstein
 !
 ! This file is part of BLOM.
 !
@@ -44,8 +44,6 @@ module mod_ndiff
   integer, parameter :: &
        it = 1, &
        is = 2
-
-  integer :: ntr_loc
 
   ! Public routines
   public :: ndiff_prep_jslice
@@ -956,8 +954,7 @@ contains
   ! Public procedures.
   ! ----------------------------------------------------------------------------
 
-  subroutine ndiff_prep_jslice(p_src_js, ksmx_js, &
-                               tpc_src_js, t_srcdi_js, &
+  subroutine ndiff_prep_jslice(p_src_js, ksmx_js, t_srcdi_js, &
                                p_dst_js, kdmx_js, p_srcdi_js, &
                                drhodt_srcdi_js, drhods_srcdi_js, &
                                flxconv_js, &
@@ -966,12 +963,12 @@ contains
     real(r8), dimension(:,1-nbdy:,:), intent(in) :: p_src_js, p_dst_js
     integer, dimension(1-nbdy:,:), intent(in) :: ksmx_js
     integer, dimension(1-nbdy:,:), intent(out) :: kdmx_js
-    real(r8), dimension(:,:,:,1-nbdy:,:), intent(in) :: tpc_src_js, t_srcdi_js
+    real(r8), dimension(:,:,:,1-nbdy:,:), intent(in) :: t_srcdi_js
     real(r8), dimension(:,:,1-nbdy:,:), intent(out) :: &
       p_srcdi_js, drhodt_srcdi_js, drhods_srcdi_js, flxconv_js
     integer, intent(in) :: ilb, iub, j, js, mm
 
-    integer :: l, i, nt, k, km, errstat
+    integer :: l, i, k, km
 
     do l = 1, isp(j)
       do i = max(ilb, ifp(j,l)), min(iub, ilp(j,l))

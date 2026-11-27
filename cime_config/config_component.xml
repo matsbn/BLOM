@@ -43,19 +43,6 @@
     <desc>Set namelist option to activate age tracer code. Requires module iage or ecosys</desc>
   </entry>
 
-  <entry id="BLOM_TURBULENT_CLOSURE">
-    <type>char</type>
-    <valid_values></valid_values>
-    <default_value>oneeq advection</default_value>
-    <values>
-      <value compset="_BLOM%HYB">null</value>
-      <value compset="_BLOM%LVL">null</value>
-    </values>
-    <group>build_component_blom</group>
-    <file>env_build.xml</file>
-    <desc>Optional turbulent closure.  Valid values one of: twoeq oneeq. Additional values: advection isodif</desc>
-  </entry>
-
   <entry id="OCN_CO2_TYPE">
     <type>char</type>
     <valid_values>constant,prognostic,diagnostic</valid_values>
@@ -77,8 +64,8 @@
 
   <entry id="BLOM_VCOORD">
     <type>char</type>
-    <valid_values>isopyc_bulkml,cntiso_hybrid,plevel</valid_values>
-    <default_value>isopyc_bulkml</default_value>
+    <valid_values>cntiso_hybrid,plevel</valid_values>
+    <default_value>cntiso_hybrid</default_value>
     <values>
       <value compset="_BLOM%HYB">cntiso_hybrid</value>
       <value compset="_BLOM%LVL">plevel</value>

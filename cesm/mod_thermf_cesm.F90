@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2008-2025 Mats Bentsen, Mehmet Ilicak, Mariana Vertenstein
+! Copyright (C) 2008-2026 Mats Bentsen, Mehmet Ilicak, Mariana Vertenstein
 !
 ! This file is part of BLOM.
 !
@@ -25,7 +25,6 @@ module mod_thermf_cesm
                            nday_of_year, baclin, &
                            xmi, l1mi, l2mi, l3mi, l4mi, l5mi
   use mod_xc
-  use mod_vcoord,    only: vcoord_tag, vcoord_isopyc_bulkml
   use mod_grid,      only: scp2, area
   use mod_state,     only: dp, temp, saln, p
   use mod_swtfrz,    only: swtfrz
@@ -65,7 +64,7 @@ contains
     ! Local variables
     real, dimension(1-nbdy:idm+nbdy,1-nbdy:jdm+nbdy) :: tfrz, tfrzm, vrtsfl
     integer :: i,j,k,l,m1,m2,m3,m4,m5,ntld,kn,kl,nt
-    real :: y,dpotl,hotl,totl,sotl,tice_f,fwflx,sstc,rice,dpmxl,hmxl
+    real :: y,dpotl,hotl,totl,sotl,tice_f,fwflx,sstc,rice
     real :: tmxl,trxflx,pbot,dprsi,sssc,smxl,srxflx,sflxc
     real :: totsrp,totsrn,qp,qn,trflxc
 
@@ -90,7 +89,7 @@ contains
     if (ditflx.or.disflx) nflxdi(ntld) = nflxdi(ntld)+1
 
     !$omp parallel do private( &
-    !$omp l,i,dpotl,hotl,totl,sotl,tice_f,fwflx,sstc,rice,dpmxl,hmxl,tmxl, &
+    !$omp l,i,dpotl,hotl,totl,sotl,tice_f,fwflx,sstc,rice,tmxl, &
     !$omp trxflx,pbot,dprsi,kn,kl,sssc,smxl,srxflx,nt)
     do j = 1,jj
       do l = 1,isp(j)
@@ -207,39 +206,30 @@ contains
                              ricclm(i,j,l5mi),xmi)
                sstc = (1.-rice)*max(sstc,tice_f)+rice*tice_f
             end if
-            if (vcoord_tag == vcoord_isopyc_bulkml) then
-              dpmxl = dp(i,j,1+nn)+dp(i,j,2+nn)
-              hmxl = dpmxl/onem
-              tmxl = (temp(i,j,1+nn)*dp(i,j,1+nn) &
-                     +temp(i,j,2+nn)*dp(i,j,2+nn))/dpmxl+t0deg
-              trxflx = spcifh*min(hmxl,trxdpt)/(trxday*86400.) &
-                       *min(trxlim,max(-trxlim,sstc-tmxl))/alpha0
-            else
-              pbot = p(i,j,1)
-              do k = 1,kk
-                kn = k+nn
-                pbot = pbot+dp(i,j,kn)
-              end do
-              dprsi = 1./min(trxdpt*onem,pbot-p(i,j,1))
-              t_rs_nonloc(i,j,1) = 1.
-              tmxl = 0.
-              do k = 1,kk
-                kn = k+nn
-                t_rs_nonloc(i,j,k+1) = t_rs_nonloc(i,j,k)-dp(i,j,kn)*dprsi
-                if (t_rs_nonloc(i,j,k+1) < 0.) then
-                  tmxl = tmxl+temp(i,j,kn)*t_rs_nonloc(i,j,k)+t0deg
-                  exit
-                else
-                  tmxl = tmxl+temp(i,j,kn)*(t_rs_nonloc(i,j,k  ) &
-                                           -t_rs_nonloc(i,j,k+1))
-                end if
-              end do
-              do kl = k,kk
-                t_rs_nonloc(i,j,kl+1) = 0.
-              end do
-              trxflx = spcifh*trxdpt/(trxday*86400.) &
-                       *min(trxlim,max(-trxlim,sstc-tmxl))/alpha0
-            end if
+            pbot = p(i,j,1)
+            do k = 1,kk
+              kn = k+nn
+              pbot = pbot+dp(i,j,kn)
+            end do
+            dprsi = 1./min(trxdpt*onem,pbot-p(i,j,1))
+            t_rs_nonloc(i,j,1) = 1.
+            tmxl = 0.
+            do k = 1,kk
+              kn = k+nn
+              t_rs_nonloc(i,j,k+1) = t_rs_nonloc(i,j,k)-dp(i,j,kn)*dprsi
+              if (t_rs_nonloc(i,j,k+1) < 0.) then
+                tmxl = tmxl+temp(i,j,kn)*t_rs_nonloc(i,j,k)+t0deg
+                exit
+              else
+                tmxl = tmxl+temp(i,j,kn)*(t_rs_nonloc(i,j,k  ) &
+                                         -t_rs_nonloc(i,j,k+1))
+              end if
+            end do
+            do kl = k,kk
+              t_rs_nonloc(i,j,kl+1) = 0.
+            end do
+            trxflx = spcifh*trxdpt/(trxday*86400.) &
+                     *min(trxlim,max(-trxlim,sstc-tmxl))/alpha0
             surrlx(i,j) = -trxflx
           else
             trxflx = 0.
@@ -268,39 +258,30 @@ contains
                sssc = intp1d(sssclm(i,j,l1mi),sssclm(i,j,l2mi), &
                              sssclm(i,j,l3mi),sssclm(i,j,l4mi),sssclm(i,j,l5mi),xmi)
             end if
-            if (vcoord_tag == vcoord_isopyc_bulkml) then
-              dpmxl = dp(i,j,1+nn)+dp(i,j,2+nn)
-              hmxl = dpmxl/onem
-              smxl = (saln(i,j,1+nn)*dp(i,j,1+nn) &
-                     +saln(i,j,2+nn)*dp(i,j,2+nn))/dpmxl
-              srxflx = min(hmxl,srxdpt)/(srxday*86400.) &
-                       *min(srxlim,max(-srxlim,sssc-smxl))/alpha0
-            else
-              pbot = p(i,j,1)
-              do k = 1,kk
-                kn = k+nn
-                pbot = pbot+dp(i,j,kn)
-              end do
-              dprsi = 1./min(srxdpt*onem,pbot-p(i,j,1))
-              s_rs_nonloc(i,j,1) = 1.
-              smxl = 0.
-              do k = 1,kk
-                kn = k+nn
-                s_rs_nonloc(i,j,k+1) = s_rs_nonloc(i,j,k)-dp(i,j,kn)*dprsi
-                if (s_rs_nonloc(i,j,k+1) < 0.) then
-                  smxl = smxl+saln(i,j,kn)*s_rs_nonloc(i,j,k)
-                  exit
-                else
-                  smxl = smxl+saln(i,j,kn)*(s_rs_nonloc(i,j,k  ) &
-                                           -s_rs_nonloc(i,j,k+1))
-                end if
-              end do
-              do kl = k,kk
-                s_rs_nonloc(i,j,kl+1) = 0.
-              end do
-              srxflx = srxdpt/(srxday*86400.) &
-                       *min(srxlim,max(-srxlim,sssc-smxl))/alpha0
-            end if
+            pbot = p(i,j,1)
+            do k = 1,kk
+              kn = k+nn
+              pbot = pbot+dp(i,j,kn)
+            end do
+            dprsi = 1./min(srxdpt*onem,pbot-p(i,j,1))
+            s_rs_nonloc(i,j,1) = 1.
+            smxl = 0.
+            do k = 1,kk
+              kn = k+nn
+              s_rs_nonloc(i,j,k+1) = s_rs_nonloc(i,j,k)-dp(i,j,kn)*dprsi
+              if (s_rs_nonloc(i,j,k+1) < 0.) then
+                smxl = smxl+saln(i,j,kn)*s_rs_nonloc(i,j,k)
+                exit
+              else
+                smxl = smxl+saln(i,j,kn)*(s_rs_nonloc(i,j,k  ) &
+                                         -s_rs_nonloc(i,j,k+1))
+              end if
+            end do
+            do kl = k,kk
+              s_rs_nonloc(i,j,kl+1) = 0.
+            end do
+            srxflx = srxdpt/(srxday*86400.) &
+                     *min(srxlim,max(-srxlim,sssc-smxl))/alpha0
             salrlx(i,j) = -srxflx
             util2(i,j) = max(0.,salrlx(i,j))*scp2(i,j)
             util3(i,j) = min(0.,salrlx(i,j))*scp2(i,j)
@@ -423,10 +404,8 @@ contains
       call chksum(ustar , 1, halo_ps, 'ustar' )
       call chksum(frzpot, 1, halo_ps, 'frzpot')
       call chksum(mltpot, 1, halo_ps, 'mltpot')
-      if (vcoord_tag /= vcoord_isopyc_bulkml) then
-        call chksum(t_rs_nonloc, kk+1, halo_ps, 't_rs_nonloc')
-        call chksum(s_rs_nonloc, kk+1, halo_ps, 's_rs_nonloc')
-      end if
+      call chksum(t_rs_nonloc, kk+1, halo_ps, 't_rs_nonloc')
+      call chksum(s_rs_nonloc, kk+1, halo_ps, 's_rs_nonloc')
     end if
 
   end subroutine thermf_cesm

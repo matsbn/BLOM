@@ -1,18 +1,18 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2002-2020 Mats Bentsen
-
+! Copyright (C) 2002-2026 Mats Bentsen
+!
 ! This file is part of BLOM.
-
+!
 ! BLOM is free software: you can redistribute it and/or modify it under the
 ! terms of the GNU Lesser General Public License as published by the Free
 ! Software Foundation, either version 3 of the License, or (at your option)
 ! any later version.
-
+!
 ! BLOM is distributed in the hope that it will be useful, but WITHOUT ANY
 ! WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
 ! FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
 ! more details.
-
+!
 ! You should have received a copy of the GNU Lesser General Public License
 ! along with BLOM. If not, see <https://www.gnu.org/licenses/>.
 ! ------------------------------------------------------------------------------
@@ -163,9 +163,9 @@ contains
     ! ---   alpha  - Charnock constant
     ! ---   k      - von Karman constant
 
-    real :: eps,cv,t0,zi,g,beta,athird,alpha,gi,k,ki
+    real :: eps,cv,t0,zi,g,beta,athird,alpha,gi,k
     parameter(eps=.62197,cv=1./eps-1.,t0=273.15,zi=600.,g = 9.8, &
-         beta=1.2,athird=1./3.,alpha=.011,gi=1./g,k=.4,ki = 2.5)
+         beta=1.2,athird=1./3.,alpha=.011,gi=1./g,k=.4)
 
     ! Local variables
     real :: tv,tac,visca,dt,dq,du1,du2,s,ustar2,ustar,fac,tstar,qstar, &

@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2007-2025 Mats Bentsen, Mehmet Ilicak
+! Copyright (C) 2007-2026 Mats Bentsen, Mehmet Ilicak
 !
 ! This file is part of BLOM.
 !
@@ -64,7 +64,7 @@ contains
     ! Local variables
     real :: dtdl, ca_tmp
     integer :: i,j,k,l,km,kn,iw,ie,js,jn,isw,jsw,ise,jse,inw,jnw,ine,jne
-    real, dimension(1-nbdy:idm+nbdy,1-nbdy:jdm+nbdy) :: pbmin,umflei,vmflei
+    real, dimension(1-nbdy:idm+nbdy,1-nbdy:jdm+nbdy) :: pbmin
     integer :: nt
     character(len = 2) cnt
 

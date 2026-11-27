@@ -2118,7 +2118,7 @@ contains
       logical, intent(in) :: second_pass
 
       real(r8), dimension(1-nbdy:idm+nbdy) :: &
-         db, dl, du, ca, ai, ho, hm, hel, her, hpc0, hpc1, hpc2, hf
+         db, dl, du, ca, ai, ho, hm, hpc0, hpc1, hpc2, hf
       real(r8), dimension(ntr_loc,1-nbdy:idm+nbdy) :: tm, tpc0, tpc1, tpc2, htf
 
       real(r8) :: hn, hni
@@ -2218,7 +2218,7 @@ contains
       logical, intent(in) :: second_pass
 
       real(r8), dimension(1-nbdy:jdm+nbdy) :: &
-         db, dl, du, ca, ai, ho, hm, hel, her, hpc0, hpc1, hpc2, hf
+         db, dl, du, ca, ai, ho, hm, hpc0, hpc1, hpc2, hf
       real(r8), dimension(ntr_loc,1-nbdy:jdm+nbdy) :: tm, tpc0, tpc1, tpc2, htf
 
       real(r8) :: hn, hni
@@ -2318,7 +2318,7 @@ contains
       logical, intent(in) :: second_pass
 
       real(r8), dimension(1-nbdy:idm+nbdy) :: &
-         db, dl, du, ca, ai, ho, hm, hel, her, hpc0, hpc1, hpc2, hf
+         db, dl, du, ca, ai, ho, hm, hpc0, hpc1, hpc2, hf
       real(r8), dimension(ntr_loc,1-nbdy:idm+nbdy) :: tm, tpc0, tpc1, tpc2, htf
 
       real(r8) :: hn, hni
@@ -2417,7 +2417,7 @@ contains
       logical, intent(in) :: second_pass
 
       real(r8), dimension(1-nbdy:jdm+nbdy) :: &
-         db, dl, du, ca, ai, ho, hm, hel, her, hpc0, hpc1, hpc2, hf
+         db, dl, du, ca, ai, ho, hm, hpc0, hpc1, hpc2, hf
       real(r8), dimension(ntr_loc,1-nbdy:jdm+nbdy) :: tm, tpc0, tpc1, tpc2, htf
 
       real(r8) :: hn, hni

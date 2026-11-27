@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2020-2025 Mats Bentsen
+! Copyright (C) 2020-2026 Mats Bentsen
 !
 ! This file is part of BLOM.
 !
@@ -82,14 +82,11 @@ module mod_state
                    ! [m s-2].
       sealv        ! Sea surface height [m].
 
-   integer, dimension(1 - nbdy:idm + nbdy, 1 - nbdy:jdm + nbdy, 2) :: &
-      kfpla        ! Index of first mass containing layer below the mixed layer.
-
    public :: u, v, dp, dpu, dpv, temp, saln, sigma, &
              uflx, vflx, utflx, vtflx, usflx, vsflx, &
              p, pu, pv, phi, cau, cav, ubflxs, vbflxs, &
              ub, vb, pb, pbu, pbv, ubflxs_p, vbflxs_p, &
-             pb_p, pbu_p, pbv_p, ubcors_p, vbcors_p, sealv, kfpla, &
+             pb_p, pbu_p, pbv_p, ubcors_p, vbcors_p, sealv, &
              inivar_state, init_fluxes
 
 contains

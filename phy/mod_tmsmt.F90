@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2005-2025 Mats Bentsen, Mehmet Ilicak, Mariana Vertenstein
+! Copyright (C) 2005-2026 Mats Bentsen, Mehmet Ilicak, Mariana Vertenstein
 !
 ! This file is part of BLOM.
 !
@@ -33,7 +33,6 @@ module mod_tmsmt
                            lp, iu, iv, ip, isv, ifv, isv, ilv, nbdy
   use mod_types,     only: r8
   use mod_constants, only: epsilp, spval
-  use mod_vcoord,    only: vcoord_tag, vcoord_isopyc_bulkml
   use mod_state,     only: dp, dpu, dpv, temp, saln, p, pb
   use mod_checksum,  only: csdiag, chksum
   use mod_tracers,   only: ntr, trc, trcold
@@ -237,25 +236,6 @@ contains
       enddo
     end do
     !$omp end parallel do
-    if (vcoord_tag == vcoord_isopyc_bulkml) then
-      !$omp parallel do private(k,kn,l,i)
-      do j = 1,jj
-        do k = 1,kk
-          kn = k+nn
-          do l = 1,isu(j)
-            do i = max(1,ifu(j,l)),min(ii,ilu(j,l))
-              dpuold(i,j,k) = dpu(i,j,kn)
-            end do
-          end do
-          do l = 1,isv(j)
-            do i = max(1,ifv(j,l)),min(ii,ilv(j,l))
-              dpvold(i,j,k) = dpv(i,j,kn)
-            end do
-          end do
-        end do
-      end do
-      !$omp end parallel do
-    endif
 
     if (csdiag) then
       if (mnproc == 1) then
@@ -268,10 +248,6 @@ contains
         write(cnt, '(i2.2)') nt
         call chksum(trcold(1-nbdy,1-nbdy,1,nt), kk, halo_ps, 'trcold'//cnt)
       end do
-      if (vcoord_tag == vcoord_isopyc_bulkml) then
-        call chksum(dpuold, kk  , halo_us, 'dpuold')
-        call chksum(dpvold, kk  , halo_vs, 'dpvold')
-      end if
     end if
 
   end subroutine tmsmt1
@@ -288,7 +264,7 @@ contains
     ! Local variables
     real, dimension(1-nbdy:idm+nbdy) :: pbfaco,pbfacn
     integer :: i,j,k,l,kn,km,kp
-    real :: pold,pmid,pnew,q
+    real :: pold,pmid,pnew
     integer :: nt
     character(len = 2) cnt
 
@@ -363,34 +339,6 @@ contains
       end do
     end do
     !$omp end parallel do
-
-    if (vcoord_tag == vcoord_isopyc_bulkml) then
-
-      !$omp parallel do private(k,km,l,i,q)
-      do j = -1,jj+2
-        do k = 1,kk
-          km = k+mm
-          do l = 1,isu(j)
-            do i = max(-1,ifu(j,l)),min(ii+2,ilu(j,l))
-              q = min(p(i,j,kk+1),p(i-1,j,kk+1))
-              dpu(i,j,km)= &
-                   .5*((min(q,p(i-1,j,k+1))-min(q,p(i-1,j,k))) &
-                      +(min(q,p(i  ,j,k+1))-min(q,p(i  ,j,k))))
-            end do
-          end do
-          do l = 1,isv(j)
-            do i = max(-1,ifv(j,l)),min(ii+2,ilv(j,l))
-              q = min(p(i,j,kk+1),p(i,j-1,kk+1))
-              dpv(i,j,km)= &
-                   .5*((min(q,p(i,j-1,k+1))-min(q,p(i,j-1,k))) &
-                      +(min(q,p(i,j  ,k+1))-min(q,p(i,j  ,k))))
-            end do
-          end do
-        end do
-      end do
-      !$omp end parallel do
-
-    end if
 
     if (csdiag) then
       if (mnproc == 1) then

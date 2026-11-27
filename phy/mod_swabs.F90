@@ -31,9 +31,7 @@ module mod_swabs
 ! length, respectively, of long visible wavelengths (also infrared wavelengths
 ! in case of Jerlov (1968) water types and Ohlmann (2003) parameterization) and
 ! swfc2 and swal2 are the fraction and attenuation length of short visible and
-! ultraviolet wavelengths. For vcoord_type = 'isopyc_bulkml' it is assumed that
-! the infrared and long visible wavelengths of the radiation is absorbed in the
-! uppermost model layer.
+! ultraviolet wavelengths.
 !
 ! References:
 !   Jerlov, N. G., 1968: Optical Oceanography. Elsevier, 194 pp.

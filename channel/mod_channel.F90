@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2021-2025 Aleksi Nummelin, Mats Bentsen, Mehmet Ilicak
+! Copyright (C) 2021-2026 Aleksi Nummelin, Mats Bentsen, Mehmet Ilicak
 !
 ! This file is part of BLOM.
 !
@@ -42,7 +42,6 @@ module mod_channel
                           taux, tauy, ustarw, slp, swa, atmco2, nsf, mty, &
                           ztx, hmltfz, eva, lip, sop, rnf, rfi, &
                           fmltfz, sfl, abswnd, flxco2, flxdms, sstclm, sssclm
-   !use mod_mxlayr, only: mltmin
    use mod_state, only:  temp, saln, sigma, phi
    use mod_checksum, only: csdiag, chksum
 
@@ -70,7 +69,7 @@ contains
       real(r8), dimension(1 - nbdy:idm + nbdy, 1 - nbdy:jdm + nbdy) :: r0
       real(r8), dimension(itdm,jtdm) :: rtmp
       real(r8) :: sldepth,sfdepth,rdepth,cwidth,swidth,scxy, &
-                  corio0, beta0, d_corru, r
+                  corio0, beta0, d_corru
       integer :: nfu,i,j,l,ios
       integer, dimension(:), allocatable :: seed
       logical :: fexist

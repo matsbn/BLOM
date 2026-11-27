@@ -100,12 +100,6 @@ def buildnml(case, caseroot, compname):
     is_test                   = case.get_value("TEST")
     comp_interface            = case.get_value("COMP_INTERFACE")
 
-    blom_vcoord = case.get_value("BLOM_VCOORD")
-    turbclo = case.get_value("BLOM_TURBULENT_CLOSURE")
-    expect(blom_vcoord == "isopyc_bulkml" or turbclo == "null",
-           f"BLOM_VCOORD == {blom_vcoord} and BLOM_TURBULENT_CLOSURE == {turbclo} is not a valid combination")
-
-
     #------------------------
     # Loop over all instances:
     #------------------------

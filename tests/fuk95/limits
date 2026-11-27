@@ -76,20 +76,8 @@
 !            (m**2/s**2) (f)
 ! MLBL_MAX_RATIO   : Maximum ratio between mixed and boundary layer
 !                    depths in restratification parameterizations () (f)
-! MLRTTP   : Type of mixed layer restratification time scale. Valid
-!            types: 'variable', 'constant', 'limited' (a)
-! RM0      : Efficiency factor of wind TKE generation in the Oberhuber
-!            (1993) TKE closure () (f)
-! RM5      : Efficiency factor of TKE generation by momentum
-!            entrainment in the Oberhuber (1993) TKE closure () (f)
 ! TDFILE   : Name of file containing tidal wave energy dissipation
 !            divided by by bottom buoyancy frequency (a)
-! NIWGF    : Global factor applied to the energy input by near-intertial
-!            motions () (f)
-! NIWBF    : Fraction of near-inertial energy dissipated in the boundary
-!            layer () (f)
-! NIWLF    : Fraction of near-inertial energy dissipated locally beneath
-!            the boundary layer () (f)
 ! SWAMTH   : Shortwave radiation absorption method. Valid methods:
 !            'top-layer', 'jerlov', 'chlorophyll_ma94', 'chlorophyll_ohl03',
 !            'spatial_frac_attlen' (a)
@@ -162,14 +150,8 @@
   CPPM_COMPATIBILITY = 'full'
   CPPM_LIMITING = 'non_oscillatory'
   MLDMTH   = 'lev82'
-  MLRTTP   = 'constant'
-  RM0      = 1.2
-  RM5      = 0.
   CE       = 0.
   TDFILE   = 'unset'
-  NIWGF    = 0.
-  NIWBF    = .35
-  NIWLF    = .5
   SWAMTH   = 'jerlov'
   JWTYPE   = 3
   CHLOPT   = 'climatology'
@@ -450,7 +432,6 @@
 !   ALB      - surface albedo []
 !   BTMSTR   - Barotropic mass streamfunction [kg s-1]
 !   BRNFLX   - brine flux [kg m-2 s-1]
-!   BRNPD    - brine plume depth [m]
 !   DFL      - non-solar heat flux derivative [W m-2 K-1]
 !   EVA      - evaporation [kg m-2 s-1]
 !   FICE     - ice concentration [%]
@@ -459,7 +440,6 @@
 !   HMLTFZ   - heat flux due to melting/freezing [W m-2]
 !   HSNW     - snow depth [m]
 !   IAGE     - ice age [d]
-!   IDKEDT   - mixed layer inertial kinetic energy tendency [kg s-3]
 !   LAMULT   - Langmuir enhancement factor []
 !   LASL     - Surface layer averaged Langmuir number []
 !   LIP      - liquid precipitation [kg m-2 s-1]
@@ -473,12 +453,6 @@
 !   MLDB04MN - minimum mixed layer thickn. (de Boyer Montégut et al., 2004) [m]
 !   MLDB04MX - maximum mixed layer thickn. (de Boyer Montégut et al., 2004) [m]
 !   MLDB04SQ - mixed layer thick. squared (de Boyer Montégut et al., 2004) [m2]
-!   MTKEUS   - mixed layer TKE tendency related to friction velocity [kg s-3]
-!   MTKENI   - mixed layer TKE tendency related to near inertial mot. [kg s-3]
-!   MTKEBF   - mixed layer TKE tendency related to buoyancy forcing [kg s-3]
-!   MTKERS   - mixed layer TKE tendency related to eddy restrat. [kg s-3]
-!   MTKEPE   - mixed layer TKE tendency related to pot. energy change [kg s-3]
-!   MTKEKE   - mixed layer TKE tendency related to kin. energy change [kg s-3]
 !   MTY      - wind stress y-component [N m-2]
 !   NSF      - non-solar heat flux [W m-2]
 !   PBOT     - bottom pressure [Pa]
@@ -596,7 +570,6 @@
   H2D_ALB      = 0,   0
   H2D_BTMSTR   = 0,   4
   H2D_BRNFLX   = 0,   0
-  H2D_BRNPD    = 0,   0
   H2D_DFL      = 0,   0
   H2D_EVA      = 0,   0
   H2D_FICE     = 0,   0
@@ -605,7 +578,6 @@
   H2D_HMLTFZ   = 0,   0
   H2D_HSNW     = 0,   0
   H2D_IAGE     = 0,   0
-  H2D_IDKEDT   = 0,   4
   H2D_LAMULT   = 0,   4
   H2D_LASL     = 0,   4
   H2D_LIP      = 0,   0
@@ -619,12 +591,6 @@
   H2D_MLDB04MN = 0,   0
   H2D_MLDB04MX = 0,   0
   H2D_MLDB04SQ = 0,   0
-  H2D_MTKEUS   = 0,   0
-  H2D_MTKENI   = 0,   0
-  H2D_MTKEBF   = 0,   0
-  H2D_MTKERS   = 0,   0
-  H2D_MTKEPE   = 0,   4
-  H2D_MTKEKE   = 0,   4
   H2D_MTY      = 0,   0
   H2D_NSF      = 0,   0
   H2D_PBOT     = 0,   4

@@ -367,7 +367,7 @@ contains
     !-----------
 
     integer :: mpireqa(jpr),mpireqb(ipr)
-    integer :: i,j,np,mp,mnp
+    integer :: i,j,np,mp
 
     if (use_TIMER) then
       if (nxc == 0) then
@@ -491,8 +491,6 @@ contains
     !    ja              integer        input     2nd index into a
     !-----------
 
-    integer :: mp,np
-
     if (i0 < ia .and. ia <= i0+ii .and. j0 < ja .and. ja <= j0+jj) then
       ! this tile.
       a(ia-i0,ja-j0) = aelem
@@ -576,7 +574,7 @@ contains
     real :: al(-47:itdm+jtdm+48,0:1)
     integer, save :: kdb = 0
     real :: dummy
-    integer :: i1n,iif,iil,j1n,jjf,jjl,l,lx0,nxl,mp,np
+    integer :: iif,iil,jjf,jjl,l,lx0,nxl,mp,np
 
     if (use_TIMER) then
       if (nxc == 0) then
@@ -1040,7 +1038,7 @@ contains
 
     integer, parameter :: nmax=1024
     character :: cb*(nmax)
-    integer :: i,is0,isl,n,nn
+    integer :: is0,isl,n,nn
 
     if (use_TIMER) then
       if (nxc == 0) then
@@ -1296,7 +1294,7 @@ contains
 
     integer, parameter :: nmax=1024
     real    :: rb(nmax),rc(nmax)
-    integer :: i,is0,isl,mn,n,nn
+    integer :: i,is0,isl,n,nn
 
     if (use_TIMER) then
       if (nxc == 0) then
@@ -1377,7 +1375,7 @@ contains
     ! the patch distribution file, 'patch.input'.
     !-----------
 
-    integer :: i,j,l,m,mm,mn,mypei,n,npesi
+    integer :: i,j,l,m,mn,mypei,n,npesi
     logical :: linit
 
     ! standard mpi (message passing) version.
@@ -2389,7 +2387,7 @@ contains
     ! halo buffer
     real, save :: ai(ilen,4),aj(jlen,4)
     real, save :: aia(lsize*(nbdy+1)+64,2)
-    integer    :: i,io,j,k,l,lts,lbs,lbr,ltr,las,lar,lg0,ls0,lm,m,mhl,nhl
+    integer    :: i,io,j,k,l,lts,lbs,lbr,ltr,las,lar,ls0,lm,m,mhl,nhl
     real       :: sarc
     integer, save :: mpireqa(4*iqr),mpireqb(4) ! communication handles.
     integer, save :: ilold,ltsold,lbsold,lbrold,ltrold,lasold,larold,nreqa ! communication handles.
@@ -3508,7 +3506,7 @@ contains
 
     integer     :: mpireqb(ipr)
     integer(i2) :: at(idm*jdm*kt),ata(idm*jdm*kt,iqr)
-    integer     :: i,j,k,l,mp,np
+    integer     :: i,j,k,l,mp
 
     !     gather each row of tiles onto the first tile in the row.
 

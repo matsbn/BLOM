@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2022-2025 Mats Bentsen, Mariana Vertenstein, Mehmet Ilicak
+! Copyright (C) 2022-2026 Mats Bentsen, Mariana Vertenstein, Mehmet Ilicak
 !
 ! This file is part of BLOM.
 !
@@ -37,7 +37,6 @@ module ocn_import_export
    use mod_forcing,    only: wavsrc_opt, wavsrc_extern, sprfac, prfac, &
                              flxco2, flxdms, flxbrf, flxn2o, flxnh3
    use mod_difest,     only: obldepth
-   use mod_vcoord,     only: vcoord_tag, vcoord_isopyc_bulkml
    use mod_cesm,       only: frzpot, mltpot, &
                              swa_da, nsf_da, hmlt_da, lip_da, sop_da, eva_da, &
                              rnf_da, rfi_da, fmltfz_da, sfl_da, ztx_da, mty_da, &
@@ -614,29 +613,15 @@ contains
       enddo
       !$omp end parallel do
 
-      select case (vcoord_tag)
-         case (vcoord_isopyc_bulkml)
-            q = baclin/onem
-            !$omp parallel do private(l, i)
-            do j = 1, jj
-               do l = 1, isp(j)
-               do i = max(1, ifp(j,l)), min(ii, ilp(j,l))
-                  acc_bld(i,j) = (dp(i,j,1+nn) + dp(i,j,2+nn))*q
-               enddo
-               enddo
-            enddo
-            !$omp end parallel do
-         case default
-            !$omp parallel do private(l, i)
-            do j = 1, jj
-               do l = 1, isp(j)
-               do i = max(1, ifp(j,l)), min(ii, ilp(j,l))
-                  acc_bld(i,j) = OBLdepth(i,j)*baclin
-               enddo
-               enddo
-            enddo
-            !$omp end parallel do
-      end select
+      !$omp parallel do private(l, i)
+      do j = 1, jj
+         do l = 1, isp(j)
+         do i = max(1, ifp(j,l)), min(ii, ilp(j,l))
+            acc_bld(i,j) = OBLdepth(i,j)*baclin
+         enddo
+         enddo
+      enddo
+      !$omp end parallel do
 
       if (index_Faoo_fco2 > 0) then
          !$omp parallel do private(l, i)

@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2015-2024 Mats Bentsen, Jerry Tjiputra, Mariana Vertenstein
+! Copyright (C) 2015-2026 Mats Bentsen, Jerry Tjiputra, Mariana Vertenstein
 !
 ! This file is part of BLOM.
 !
@@ -29,11 +29,9 @@ module mod_inivar
   use mod_difest,      only: inivar_difest
   use mod_eddtra,      only: inivar_eddtra
   use mod_utility,     only: inivar_utility
-  use mod_mxlayr,      only: inivar_mxlayr
   use mod_seaice,      only: inivar_seaice
   use mod_forcing,     only: inivar_forcing
   use mod_cmnfld,      only: inivar_cmnfld
-  use mod_niw,         only: inivar_niw
   use mod_swabs,       only: inivar_swabs
   use mod_tidaldissip, only: inivar_tidaldissip
   use mod_tracers,     only: inivar_tracers
@@ -63,11 +61,9 @@ contains
     call inivar_difest
     call inivar_eddtra
     call inivar_utility
-    call inivar_mxlayr
     call inivar_seaice
     call inivar_forcing
     call inivar_cmnfld
-    call inivar_niw
     call inivar_swabs
     call inivar_tidaldissip
     call inivar_cesm

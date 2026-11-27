@@ -31,8 +31,7 @@ module mod_restart
                                  time, time0, nstep_in_day, nday_of_year, &
                                  calendar
    use mod_xc
-   use mod_vcoord,         only: vcoord_tag, vcoord_isopyc_bulkml, &
-                                 sra_tlev_num, sigmar, &
+   use mod_vcoord,         only: sra_tlev_num, sigmar, &
                                  sigref_fun_spec, sigref_adaption, &
                                  sra_massdc_colsum, sra_sigmassdc_colsum, &
                                  sra_massgs_colsum, sra_dpml_sum, &
@@ -45,7 +44,7 @@ module mod_restart
                                  uflx, vflx, utflx, vtflx, usflx, vsflx, &
                                  phi, ubflxs, vbflxs, ub, vb, pb, pbu, pbv, &
                                  ubflxs_p, vbflxs_p, pb_p, pbu_p, pbv_p, &
-                                 ubcors_p, vbcors_p, sealv, kfpla
+                                 ubcors_p, vbcors_p, sealv
    use mod_pgforc,         only: pgfx, pgfy, pgfxm, pgfym, &
                                  xixp, xixm, xiyp, xiym
    use mod_barotp,         only: ubflx, vbflx, pb_mn, ubflx_mn, vbflx_mn, pvtrop
@@ -57,16 +56,14 @@ module mod_restart
    use mod_dia,            only: rstfrq, iotype, rstfmt, rstcmp, rstmon, &
                                  ddm, depthslev, phyh2d, phylyr, phylvl, &
                                  nphy, nacc_phy, &
-                                 acc_abswnd, acc_alb, acc_brnflx, acc_brnpd, &
+                                 acc_abswnd, acc_alb, acc_brnflx, &
                                  acc_dfl, acc_eva, acc_fice, acc_fmltfz, &
                                  acc_hice, acc_hmat, acc_hmltfz, acc_hsnw, &
-                                 acc_iage, acc_idkedt, acc_lamult, acc_lasl, &
+                                 acc_iage, acc_lamult, acc_lasl, &
                                  acc_lip, acc_maxbld, acc_bld, &
                                  acc_mldl82, acc_mldl82mn, acc_mldl82mx, &
                                  acc_mldl82sq, acc_mldb04, acc_mldb04mn, &
-                                 acc_mldb04mx, acc_mldb04sq, acc_mtkeus, &
-                                 acc_mtkeni, acc_mtkebf, acc_mtkers, &
-                                 acc_mtkepe, acc_mtkeke, acc_mty, acc_nsf, &
+                                 acc_mldb04mx, acc_mldb04sq, acc_mty, acc_nsf, &
                                  acc_pbot, acc_psrf, acc_rfiflx, acc_rnfflx, &
                                  acc_salflx, acc_salrlx, acc_sbot, acc_sealv, &
                                  acc_slvsq, acc_sfl, acc_sop, acc_sigmx, &
@@ -111,7 +108,6 @@ module mod_restart
                                  nflxdi, prfac, eiacc, pracc, flxco2, flxdms, &
                                  flxbrf, flxn2o,flxnh3, ustarb, wstar3, &
                                  salt_corr, trc_corr, buoyfl, ustar
-   use mod_niw,            only: uml, vml, umlres, vmlres
    use mod_difest,         only: OBLdepth
    use mod_diffusion,      only: difiso, Kvisc_m, Kdiff_t, Kdiff_s, &
                                  t_ns_nonloc, s_nb_nonloc, mu_nonloc, &
@@ -149,7 +145,6 @@ module mod_restart
 
    private
 
-   real(r8), dimension(1-nbdy:idm+nbdy,1-nbdy:jdm+nbdy,2) :: rkfpla
    integer,  dimension(1-nbdy:idm+nbdy,1-nbdy:jdm+nbdy) :: iuu, ivv, iqq
    character(len = 5) :: c5p, c5u, c5v, c5q
    logical :: first_call = .true.
@@ -365,8 +360,6 @@ contains
                       sealv, ip, defmode)
       call defwrtfld('ustar', trim(c5p)//' time', &
                       ustar, ip, defmode)
-      call defwrtfld('kfpla', trim(c5p)//' k2 time', &
-                      rkfpla, ip, defmode)
       call defwrtfld('ficem', trim(c5p)//' time', &
                       ficem, ip, defmode)
       call defwrtfld('salt_corr', trim(c5p)//' time', &
@@ -398,62 +391,47 @@ contains
                          sra_sigmlb_clim, ip, defmode)
       endif
 
-      if (vcoord_tag == vcoord_isopyc_bulkml) then
-         call defwrtfld('buoyfl', trim(c5p)//' time', &
-                         buoyfl, ip, defmode)
-         call defwrtfld('uml', trim(c5u)//' k4 time', &
-                         uml, iuu, defmode)
-         call defwrtfld('vml', trim(c5v)//' k4 time', &
-                         vml, ivv, defmode)
-         call defwrtfld('umlres', trim(c5u)//' k2 time', &
-                         umlres, iuu, defmode)
-         call defwrtfld('vmlres', trim(c5v)//' k2 time', &
-                         vmlres, ivv, defmode)
+      call defwrtfld('dpu', trim(c5u)//' kk2 time', &
+                      dpu, iu, defmode)
+      call defwrtfld('dpv', trim(c5v)//' kk2 time', &
+                      dpv, iv, defmode)
+      call defwrtfld('difiso', trim(c5p)//' kk time', &
+                      difiso, ip, defmode)
+      call defwrtfld('OBLdepth', trim(c5p)//' time', &
+                      OBLdepth, ip, defmode)
+      call defwrtfld('t_ns_nonloc', trim(c5p)//' kkp1 time', &
+                      t_ns_nonloc, ip, defmode)
+      call defwrtfld('s_nb_nonloc', trim(c5p)//' kkp1 time', &
+                      s_nb_nonloc, ip, defmode)
+      call defwrtfld('mu_nonloc', trim(c5u)//' kkp1 time', &
+                      mu_nonloc, iu, defmode)
+      call defwrtfld('mv_nonloc', trim(c5v)//' kkp1 time', &
+                      mv_nonloc, iv, defmode)
+      call defwrtfld('umflsm', trim(c5u)//' kk2 time', &
+                      umflsm, iuu, defmode)
+      call defwrtfld('utflsm', trim(c5u)//' kk2 time', &
+                      utflsm, iuu, defmode)
+      call defwrtfld('usflsm', trim(c5u)//' kk2 time', &
+                      usflsm, iuu, defmode)
+      call defwrtfld('vmflsm', trim(c5v)//' kk2 time', &
+                      vmflsm, ivv, defmode)
+      call defwrtfld('vtflsm', trim(c5v)//' kk2 time', &
+                      vtflsm, ivv, defmode)
+      call defwrtfld('vsflsm', trim(c5v)//' kk2 time', &
+                      vsflsm, ivv, defmode)
+      call defwrtfld('wstar3', trim(c5p)//' time', &
+                      wstar3, ip, defmode)
+      if (tau_growing_hbl > 0._r8 .or. tau_decaying_hbl > 0._r8) then
+         call defwrtfld('hbl_tf', trim(c5p)//' time', &
+                         hbl_tf, ip, defmode)
+         call defwrtfld('wpup_tf', trim(c5p)//' time', &
+                         wpup_tf, ip, defmode)
+         call defwrtfld('hml_tf1', trim(c5p)//' time', &
+                         hml_tf1, ip, defmode)
       endif
-
-      if (vcoord_tag /= vcoord_isopyc_bulkml) then
-         call defwrtfld('dpu', trim(c5u)//' kk2 time', &
-                         dpu, iu, defmode)
-         call defwrtfld('dpv', trim(c5v)//' kk2 time', &
-                         dpv, iv, defmode)
-         call defwrtfld('difiso', trim(c5p)//' kk time', &
-                         difiso, ip, defmode)
-         call defwrtfld('OBLdepth', trim(c5p)//' time', &
-                         OBLdepth, ip, defmode)
-         call defwrtfld('t_ns_nonloc', trim(c5p)//' kkp1 time', &
-                         t_ns_nonloc, ip, defmode)
-         call defwrtfld('s_nb_nonloc', trim(c5p)//' kkp1 time', &
-                         s_nb_nonloc, ip, defmode)
-         call defwrtfld('mu_nonloc', trim(c5u)//' kkp1 time', &
-                         mu_nonloc, iu, defmode)
-         call defwrtfld('mv_nonloc', trim(c5v)//' kkp1 time', &
-                         mv_nonloc, iv, defmode)
-         call defwrtfld('umflsm', trim(c5u)//' kk2 time', &
-                         umflsm, iuu, defmode)
-         call defwrtfld('utflsm', trim(c5u)//' kk2 time', &
-                         utflsm, iuu, defmode)
-         call defwrtfld('usflsm', trim(c5u)//' kk2 time', &
-                         usflsm, iuu, defmode)
-         call defwrtfld('vmflsm', trim(c5v)//' kk2 time', &
-                         vmflsm, ivv, defmode)
-         call defwrtfld('vtflsm', trim(c5v)//' kk2 time', &
-                         vtflsm, ivv, defmode)
-         call defwrtfld('vsflsm', trim(c5v)//' kk2 time', &
-                         vsflsm, ivv, defmode)
-         call defwrtfld('wstar3', trim(c5p)//' time', &
-                         wstar3, ip, defmode)
-         if (tau_growing_hbl > 0._r8 .or. tau_decaying_hbl > 0._r8) then
-            call defwrtfld('hbl_tf', trim(c5p)//' time', &
-                            hbl_tf, ip, defmode)
-            call defwrtfld('wpup_tf', trim(c5p)//' time', &
-                            wpup_tf, ip, defmode)
-            call defwrtfld('hml_tf1', trim(c5p)//' time', &
-                            hml_tf1, ip, defmode)
-         endif
-         if (tau_growing_hml > 0._r8 .or. tau_decaying_hml > 0._r8) then
-            call defwrtfld('hml_tf', trim(c5p)//' time', &
-                            hml_tf, ip, defmode)
-         endif
+      if (tau_growing_hml > 0._r8 .or. tau_decaying_hml > 0._r8) then
+         call defwrtfld('hml_tf', trim(c5p)//' time', &
+                         hml_tf, ip, defmode)
       endif
 
       if (sprfac) then
@@ -733,9 +711,6 @@ contains
             if (ACC_BRNFLX(n) /= 0) &
                call defwrtfld('brnflx_phy'//c2, trim(c5p)//' time', &
                               phyh2d(1-nbdy,1-nbdy,ACC_BRNFLX(n)), ip, defmode)
-            if (ACC_BRNPD(n) /= 0) &
-               call defwrtfld('brnpd_phy'//c2, trim(c5p)//' time', &
-                              phyh2d(1-nbdy,1-nbdy,ACC_BRNPD(n)), ip, defmode)
             if (ACC_SURFLX(n) /= 0) &
                call defwrtfld('surflx_phy'//c2, trim(c5p)//' time', &
                               phyh2d(1-nbdy,1-nbdy,ACC_SURFLX(n)), ip, defmode)
@@ -757,27 +732,6 @@ contains
             if (ACC_USTAR3(n) /= 0) &
                call defwrtfld('ustar3_phy'//c2, trim(c5p)//' time', &
                               phyh2d(1-nbdy,1-nbdy,ACC_USTAR3(n)), ip, defmode)
-            if (ACC_IDKEDT(n) /= 0) &
-               call defwrtfld('idkedt_phy'//c2, trim(c5p)//' time', &
-                              phyh2d(1-nbdy,1-nbdy,ACC_IDKEDT(n)), ip, defmode)
-            if (ACC_MTKEUS(n) /= 0) &
-               call defwrtfld('mtkeus_phy'//c2, trim(c5p)//' time', &
-                              phyh2d(1-nbdy,1-nbdy,ACC_MTKEUS(n)), ip, defmode)
-            if (ACC_MTKENI(n) /= 0) &
-               call defwrtfld('mtkeni_phy'//c2, trim(c5p)//' time', &
-                              phyh2d(1-nbdy,1-nbdy,ACC_MTKENI(n)), ip, defmode)
-            if (ACC_MTKEBF(n) /= 0) &
-               call defwrtfld('mtkebf_phy'//c2, trim(c5p)//' time', &
-                              phyh2d(1-nbdy,1-nbdy,ACC_MTKEBF(n)), ip, defmode)
-            if (ACC_MTKERS(n) /= 0) &
-               call defwrtfld('mtkers_phy'//c2, trim(c5p)//' time', &
-                              phyh2d(1-nbdy,1-nbdy,ACC_MTKERS(n)), ip, defmode)
-            if (ACC_MTKEPE(n) /= 0) &
-               call defwrtfld('mtkepe_phy'//c2, trim(c5p)//' time', &
-                              phyh2d(1-nbdy,1-nbdy,ACC_MTKEPE(n)), ip, defmode)
-            if (ACC_MTKEKE(n) /= 0) &
-               call defwrtfld('mtkeke_phy'//c2, trim(c5p)//' time', &
-                              phyh2d(1-nbdy,1-nbdy,ACC_MTKEKE(n)), ip, defmode)
             if (ACC_LAMULT(n) /= 0) &
                call defwrtfld('lamult_phy'//c2, trim(c5p)//' time', &
                               phyh2d(1-nbdy,1-nbdy,ACC_LAMULT(n)), ip, defmode)
@@ -1335,20 +1289,6 @@ contains
          call ncputi('l2ci', l2ci)
       endif
 
-   !$omp parallel do private(i)
-      do j = 1, jj
-         do i = 1, ii
-            if (ip(i,j) == 1) then
-               rkfpla(i,j,1) = real(kfpla(i,j,1))
-               rkfpla(i,j,2) = real(kfpla(i,j,2))
-            else
-               rkfpla(i,j,1) = 0._r8
-               rkfpla(i,j,2) = 0._r8
-            endif
-         enddo
-      enddo
-   !$omp end parallel do
-
       call defwrtflds(defmode = .true.)
 
       call ncedef
@@ -1467,7 +1407,7 @@ contains
 
       type(date_type) :: date_rest
       integer :: nfu, errstat, dndiff, ntr_file, i, j, l, n
-      character(len = fnmlen) :: rstfnm, fnm, l_rpfile
+      character(len = fnmlen) :: rstfnm, fnm
       character(len = 2) :: c2
       real(r8) :: pb_max, phi_min, rho_restart
       logical :: file_exist, fld_read
@@ -1812,7 +1752,6 @@ contains
       call readfld('phi', l2_unitconv, phi(1-nbdy,1-nbdy,kk+1), ip)
       call readfld('sealv', l_unitconv, sealv, ip)
       call readfld('ustar', l_unitconv, ustar, ip)
-      call readfld('kfpla', no_unitconv, rkfpla, ip)
       call readfld('ficem', no_unitconv, ficem, ip)
       call readfld('salt_corr', no_unitconv, salt_corr, ip, required = .false.)
       if (use_TRC) then
@@ -1844,35 +1783,25 @@ contains
                        sra_sigmlb_clim, ip, required = .false.)
       endif
 
-      if (vcoord_tag == vcoord_isopyc_bulkml) then
-         call readfld('buoyfl', l2_unitconv, buoyfl, ip)
-         call readfld('uml', l_unitconv, uml, iuu, required = .false.)
-         call readfld('vml', l_unitconv, vml, ivv, required = .false.)
-         call readfld('umlres', l_unitconv, umlres, iuu, required = .false.)
-         call readfld('vmlres', l_unitconv, vmlres, ivv, required = .false.)
-      endif
-
-      if (vcoord_tag /= vcoord_isopyc_bulkml) then
-         call readfld('dpu', p_unitconv, dpu, iu)
-         call readfld('dpv', p_unitconv, dpv, iv)
-         call readfld('difiso', l2_unitconv, difiso, ip)
-         call readfld('OBLdepth', no_unitconv, OBLdepth, ip)
-         call readfld('t_ns_nonloc', no_unitconv, t_ns_nonloc, ip)
-         call readfld('s_nb_nonloc', no_unitconv, s_nb_nonloc, ip)
-         call readfld('mu_nonloc', no_unitconv, mu_nonloc, iu)
-         call readfld('mv_nonloc', no_unitconv, mv_nonloc, iv)
-         call readfld('umflsm', lm_unitconv, umflsm, iuu)
-         call readfld('utflsm', lm_unitconv, utflsm, iuu)
-         call readfld('usflsm', lm_unitconv, usflsm, iuu)
-         call readfld('vmflsm', lm_unitconv, vmflsm, ivv)
-         call readfld('vtflsm', lm_unitconv, vtflsm, ivv)
-         call readfld('vsflsm', lm_unitconv, vsflsm, ivv)
-         call readfld('wstar3', l3_unitconv, wstar3, ip, required = .false.)
-         call readfld('hbl_tf', l_unitconv, hbl_tf, ip, required = .false.)
-         call readfld('wpup_tf', l2_unitconv, wpup_tf, ip, required = .false.)
-         call readfld('hml_tf1', l_unitconv, hml_tf1, ip, required = .false.)
-         call readfld('hml_tf', l_unitconv, hml_tf, ip, required = .false.)
-      endif
+      call readfld('dpu', p_unitconv, dpu, iu)
+      call readfld('dpv', p_unitconv, dpv, iv)
+      call readfld('difiso', l2_unitconv, difiso, ip)
+      call readfld('OBLdepth', no_unitconv, OBLdepth, ip)
+      call readfld('t_ns_nonloc', no_unitconv, t_ns_nonloc, ip)
+      call readfld('s_nb_nonloc', no_unitconv, s_nb_nonloc, ip)
+      call readfld('mu_nonloc', no_unitconv, mu_nonloc, iu)
+      call readfld('mv_nonloc', no_unitconv, mv_nonloc, iv)
+      call readfld('umflsm', lm_unitconv, umflsm, iuu)
+      call readfld('utflsm', lm_unitconv, utflsm, iuu)
+      call readfld('usflsm', lm_unitconv, usflsm, iuu)
+      call readfld('vmflsm', lm_unitconv, vmflsm, ivv)
+      call readfld('vtflsm', lm_unitconv, vtflsm, ivv)
+      call readfld('vsflsm', lm_unitconv, vsflsm, ivv)
+      call readfld('wstar3', l3_unitconv, wstar3, ip, required = .false.)
+      call readfld('hbl_tf', l_unitconv, hbl_tf, ip, required = .false.)
+      call readfld('wpup_tf', l2_unitconv, wpup_tf, ip, required = .false.)
+      call readfld('hml_tf1', l_unitconv, hml_tf1, ip, required = .false.)
+      call readfld('hml_tf', l_unitconv, hml_tf, ip, required = .false.)
 
       if (sprfac) then
          call readfld('eiacc', no_unitconv, eiacc, ip, required = .false.)
@@ -2156,9 +2085,6 @@ contains
                if (ACC_BRNFLX(n) /= 0) &
                   call readfld('brnflx_phy'//c2, ml2i_unitconv, &
                                phyh2d(1-nbdy,1-nbdy,ACC_BRNFLX(n)), ip)
-               if (ACC_BRNPD(n) /= 0) &
-                  call readfld('brnpd_phy'//c2, p_unitconv, &
-                               phyh2d(1-nbdy,1-nbdy,ACC_BRNPD(n)), ip)
                if (ACC_SURFLX(n) /= 0) &
                   call readfld('surflx_phy'//c2, l2i_unitconv, &
                                phyh2d(1-nbdy,1-nbdy,ACC_SURFLX(n)), ip)
@@ -2180,27 +2106,6 @@ contains
                if (ACC_USTAR3(n) /= 0) &
                   call readfld('ustar3_phy'//c2, l3_unitconv, &
                                phyh2d(1-nbdy,1-nbdy,ACC_USTAR3(n)), ip)
-               if (ACC_IDKEDT(n) /= 0) &
-                  call readfld('idkedt_phy'//c2, l3_unitconv, &
-                               phyh2d(1-nbdy,1-nbdy,ACC_IDKEDT(n)), ip)
-               if (ACC_MTKEUS(n) /= 0) &
-                  call readfld('mtkeus_phy'//c2, l3_unitconv, &
-                               phyh2d(1-nbdy,1-nbdy,ACC_MTKEUS(n)), ip)
-               if (ACC_MTKENI(n) /= 0) &
-                  call readfld('mtkeni_phy'//c2, l3_unitconv, &
-                               phyh2d(1-nbdy,1-nbdy,ACC_MTKENI(n)), ip)
-               if (ACC_MTKEBF(n) /= 0) &
-                  call readfld('mtkebf_phy'//c2, l3_unitconv, &
-                               phyh2d(1-nbdy,1-nbdy,ACC_MTKEBF(n)), ip)
-               if (ACC_MTKERS(n) /= 0) &
-                  call readfld('mtkers_phy'//c2, l3_unitconv, &
-                               phyh2d(1-nbdy,1-nbdy,ACC_MTKERS(n)), ip)
-               if (ACC_MTKEPE(n) /= 0) &
-                  call readfld('mtkepe_phy'//c2, l3_unitconv, &
-                               phyh2d(1-nbdy,1-nbdy,ACC_MTKEPE(n)), ip)
-               if (ACC_MTKEKE(n) /= 0) &
-                  call readfld('mtkeke_phy'//c2, l3_unitconv, &
-                               phyh2d(1-nbdy,1-nbdy,ACC_MTKEKE(n)), ip)
                if (ACC_LAMULT(n) /= 0) &
                   call readfld('lamult_phy'//c2, no_unitconv, &
                                phyh2d(1-nbdy,1-nbdy,ACC_LAMULT(n)), ip)
@@ -2525,17 +2430,6 @@ contains
       endif
 
       call ncfcls
-
-   !$omp parallel do private(i)
-      do j = 1, jj
-         do i = 1, ii
-            if (ip(i,j) == 1) then
-               kfpla(i,j,1) = nint(rkfpla(i,j,1))
-               kfpla(i,j,2) = nint(rkfpla(i,j,2))
-            endif
-         enddo
-      enddo
-   !$omp end parallel do
 
       ! ------------------------------------------------------------------------
       ! Set minimum physical temperature for each isopycnic layer.

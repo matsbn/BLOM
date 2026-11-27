@@ -54,8 +54,6 @@ module mod_rdlim
                              tau_decaying_hbl, tau_growing_hml, &
                              tau_decaying_hml, lfmin, mstar, nstar, &
                              wpup_min, mlbl_max_ratio
-  use mod_mxlayr,      only: rm0, rm5, mlrttp
-  use mod_niw,         only: niwgf, niwbf, niwlf
   use mod_tidaldissip, only: tdfile
   use mod_dia,         only: nphymax, glb_fnametag, rstfrq, rstfmt, rstcmp, &
                              iotype,  diaphy, nphy, &
@@ -82,13 +80,12 @@ module mod_rdlim
                              msc_msflx, msc_msftd, msc_msfsm, msc_msfld, msc_masstr,  &
                              msc_heattr, msc_salttr, msc_massgs, msc_volgs, msc_salnga, &
                              msc_tempga, msc_sssga, msc_sstga,  &
-                             h2d_abswnd, h2d_alb, h2d_btmstr, h2d_brnflx, h2d_brnpd,  &
+                             h2d_abswnd, h2d_alb, h2d_btmstr, h2d_brnflx, &
                              h2d_dfl, h2d_eva, h2d_fice, h2d_fmltfz, h2d_hice, h2d_hmat,  &
-                             h2d_hmltfz, h2d_hsnw, h2d_iage, h2d_idkedt, h2d_lamult,  &
+                             h2d_hmltfz, h2d_hsnw, h2d_iage, h2d_lamult,  &
                              h2d_lasl, h2d_lip, h2d_maxbld, h2d_bld, h2d_mldl82,  &
                              h2d_mldl82mn, h2d_mldl82mx, h2d_mldl82sq, h2d_mldb04,  &
-                             h2d_mldb04mn, h2d_mldb04mx, h2d_mldb04sq, h2d_mtkeus, h2d_mtkeni,  &
-                             h2d_mtkebf, h2d_mtkers, h2d_mtkepe, h2d_mtkeke, h2d_mty,  &
+                             h2d_mldb04mn, h2d_mldb04mx, h2d_mldb04sq, h2d_mty,  &
                              h2d_nsf, h2d_pbot, h2d_psrf, h2d_rfiflx, h2d_rnfflx,  &
                              h2d_salflx, h2d_salrlx, h2d_sbot, h2d_sealv, h2d_slvsq,  &
                              h2d_sfl, h2d_sop, h2d_sigmx, h2d_sss, h2d_ssssq,  &
@@ -104,7 +101,7 @@ module mod_rdlim
                              diagfq_phy, diagmon_phy, diagann_phy, secdia, &
                              filefq_phy, filemon_phy, fileann_phy
   use mod_ben02,       only: atm_path, atm_path_len
-  use mod_vcoord,      only: vcoord_tag, vcoord_isopyc_bulkml, readnml_vcoord
+  use mod_vcoord,      only: readnml_vcoord
   use mod_ale_regrid_remap, only: readnml_ale_regrid_remap
   use mod_cesm,        only: runid_cesm, ocn_cpl_dt_cesm, nstep_in_cpl, &
                              smtfrc
@@ -130,7 +127,6 @@ contains
     ! Local variables
     type(date_type) :: date0_rest
     character(len = fnmlen) :: nlfnm,rstfnm
-    character(len = fnmlen) :: l_rpfile
     logical :: fexist
     integer :: m,n,idate,idate0,nfu,ios
 
@@ -141,7 +137,7 @@ contains
          mommth,pgfmth,bmcmth,advmth,cppm_compatibility,cppm_limiting, &
          mldmth,mlrmth,ce,cl,tau_mlr,tau_growing_hbl,tau_decaying_hbl, &
          tau_growing_hml,tau_decaying_hml,lfmin,mstar,nstar,wpup_min, &
-         mlbl_max_ratio,mlrttp,rm0,rm5,tdfile,niwgf,niwbf,niwlf, &
+         mlbl_max_ratio,tdfile, &
          swamth,jwtype,chlopt,ccfile,svfile, &
          trxday,srxday,trxdpt,srxdpt,trxlim,srxlim, &
          aptflx,apsflx,ditflx,disflx,srxbal,scfile, &
@@ -228,13 +224,7 @@ contains
       write (lp,*) 'NSTAR',NSTAR
       write (lp,*) 'WPUP_MIN',WPUP_MIN
       write (lp,*) 'MLBL_MAX_RATIO',MLBL_MAX_RATIO
-      write (lp,*) 'MLRTTP ',trim(MLRTTP)
-      write (lp,*) 'RM0',RM0
-      write (lp,*) 'RM5',RM5
       write (lp,*) 'TDFILE',trim(TDFILE)
-      write (lp,*) 'NIWGF',NIWGF
-      write (lp,*) 'NIWBF',NIWBF
-      write (lp,*) 'NIWLF',NIWLF
       write (lp,*) 'SWAMTH ',trim(SWAMTH)
       write (lp,*) 'JWTYPE',JWTYPE
       write (lp,*) 'CHLOPT ',trim(CHLOPT)
@@ -322,13 +312,7 @@ contains
     call xcbcst(nstar)
     call xcbcst(wpup_min)
     call xcbcst(mlbl_max_ratio)
-    call xcbcst(mlrttp)
-    call xcbcst(rm0)
-    call xcbcst(rm5)
     call xcbcst(tdfile)
-    call xcbcst(niwgf)
-    call xcbcst(niwbf)
-    call xcbcst(niwlf)
     call xcbcst(swamth)
     call xcbcst(jwtype)
     call xcbcst(chlopt)
@@ -414,41 +398,9 @@ contains
 
       ! modify diaphy namelist variables based on dependency with other
       ! variables set in namelists
-      select case (vcoord_tag)
-        case (vcoord_isopyc_bulkml)
-          LYR_DIFVMO(1:nphy) = 0
-          LYR_DIFVHO(1:nphy) = 0
-          LYR_DIFVSO(1:nphy) = 0
-          LYR_UMFLSM(1:nphy) = 0
-          LYR_UTFLSM(1:nphy) = 0
-          LYR_USFLSM(1:nphy) = 0
-          LYR_VMFLSM(1:nphy) = 0
-          LYR_VTFLSM(1:nphy) = 0
-          LYR_VSFLSM(1:nphy) = 0
-          LVL_UMFLSM(1:nphy) = 0
-          LVL_UTFLSM(1:nphy) = 0
-          LVL_USFLSM(1:nphy) = 0
-          LVL_VMFLSM(1:nphy) = 0
-          LVL_VTFLSM(1:nphy) = 0
-          LVL_VSFLSM(1:nphy) = 0
-          MSC_MMFSML(1:nphy) = 0
-          MSC_MMFSMD(1:nphy) = 0
-          MSC_MHFSM (1:nphy) = 0
-          MSC_MSFSM (1:nphy) = 0
-          LVL_DIFVMO(1:nphy) = 0
-          LVL_DIFVHO(1:nphy) = 0
-          LVL_DIFVSO(1:nphy) = 0
-        case default
-          H2D_IDKEDT(1:nphy) = 0
-          H2D_MTKEUS(1:nphy) = 0
-          H2D_MTKENI(1:nphy) = 0
-          H2D_MTKEBF(1:nphy) = 0
-          H2D_MTKERS(1:nphy) = 0
-          H2D_MTKEPE(1:nphy) = 0
-          H2D_MTKEKE(1:nphy) = 0
-          LYR_DIFDIA(1:nphy) = 0
-          LVL_DIFDIA(1:nphy) = 0
-      end select
+
+      LYR_DIFDIA(1:nphy) = 0
+      LVL_DIFDIA(1:nphy) = 0
 
       if (trxday == 0.) then
         H2D_SURRLX(1:nphy) = 0
@@ -464,9 +416,6 @@ contains
           H2D_USTOKES(1:nphy) = 0
           H2D_VSTOKES(1:nphy) = 0
         case (wavsrc_param)
-          if (vcoord_tag == vcoord_isopyc_bulkml) then
-            H2D_LAMULT(1:nphy) = 0
-          end if
           H2D_LASL(1:nphy) = 0
           H2D_USTOKES(1:nphy) = 0
           H2D_VSTOKES(1:nphy) = 0
@@ -484,7 +433,6 @@ contains
       write (lp,*) 'H2D_ALB     ',H2D_ALB(1:nphy)
       write (lp,*) 'H2D_BTMSTR  ',H2D_BTMSTR(1:nphy)
       write (lp,*) 'H2D_BRNFLX  ',H2D_BRNFLX(1:nphy)
-      write (lp,*) 'H2D_BRNPD   ',H2D_BRNPD(1:nphy)
       write (lp,*) 'H2D_DFL     ',H2D_DFL(1:nphy)
       write (lp,*) 'H2D_EVA     ',H2D_EVA(1:nphy)
       write (lp,*) 'H2D_FMLTFZ  ',H2D_FMLTFZ(1:nphy)
@@ -494,7 +442,6 @@ contains
       write (lp,*) 'H2D_HMLTFZ  ',H2D_HMLTFZ(1:nphy)
       write (lp,*) 'H2D_HSNW    ',H2D_HSNW(1:nphy)
       write (lp,*) 'H2D_IAGE    ',H2D_IAGE(1:nphy)
-      write (lp,*) 'H2D_IDKEDT  ',H2D_IDKEDT(1:nphy)
       write (lp,*) 'H2D_LAMULT  ',H2D_LAMULT(1:nphy)
       write (lp,*) 'H2D_LASL    ',H2D_LASL(1:nphy)
       write (lp,*) 'H2D_LIP     ',H2D_LIP(1:nphy)
@@ -508,12 +455,6 @@ contains
       write (lp,*) 'H2D_MLDB04MN',H2D_MLDB04MN(1:nphy)
       write (lp,*) 'H2D_MLDB04MX',H2D_MLDB04MX(1:nphy)
       write (lp,*) 'H2D_MLDB04SQ',H2D_MLDB04SQ(1:nphy)
-      write (lp,*) 'H2D_MTKEUS  ',H2D_MTKEUS(1:nphy)
-      write (lp,*) 'H2D_MTKENI  ',H2D_MTKENI(1:nphy)
-      write (lp,*) 'H2D_MTKEBF  ',H2D_MTKEBF(1:nphy)
-      write (lp,*) 'H2D_MTKERS  ',H2D_MTKERS(1:nphy)
-      write (lp,*) 'H2D_MTKEPE  ',H2D_MTKEPE(1:nphy)
-      write (lp,*) 'H2D_MTKEKE  ',H2D_MTKEKE(1:nphy)
       write (lp,*) 'H2D_MTY     ',H2D_MTY(1:nphy)
       write (lp,*) 'H2D_NSF     ',H2D_NSF(1:nphy)
       write (lp,*) 'H2D_PBOT    ',H2D_PBOT(1:nphy)
@@ -674,7 +615,6 @@ contains
     call xcbcst(H2D_ALB)
     call xcbcst(H2D_BTMSTR)
     call xcbcst(H2D_BRNFLX)
-    call xcbcst(H2D_BRNPD)
     call xcbcst(H2D_DFL)
     call xcbcst(H2D_EVA)
     call xcbcst(H2D_FICE)
@@ -684,7 +624,6 @@ contains
     call xcbcst(H2D_HMLTFZ)
     call xcbcst(H2D_HSNW)
     call xcbcst(H2D_IAGE)
-    call xcbcst(H2D_IDKEDT)
     call xcbcst(H2D_LAMULT)
     call xcbcst(H2D_LASL)
     call xcbcst(H2D_LIP)
@@ -698,12 +637,6 @@ contains
     call xcbcst(H2D_MLDB04MN)
     call xcbcst(H2D_MLDB04MX)
     call xcbcst(H2D_MLDB04SQ)
-    call xcbcst(H2D_MTKEUS)
-    call xcbcst(H2D_MTKENI)
-    call xcbcst(H2D_MTKEBF)
-    call xcbcst(H2D_MTKERS)
-    call xcbcst(H2D_MTKEPE)
-    call xcbcst(H2D_MTKEKE)
     call xcbcst(H2D_MTY)
     call xcbcst(H2D_NSF)
     call xcbcst(H2D_PBOT)

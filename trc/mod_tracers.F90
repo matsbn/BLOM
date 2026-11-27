@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2007-2024 Mats Bentsen, Jörg Schwinger, Jerry Tjiputra,
+! Copyright (C) 2007-2026 Mats Bentsen, Jörg Schwinger, Jerry Tjiputra,
 !                         Alok Kumar Gupta, Mariana Vertenstein
 !
 ! This file is part of BLOM.
@@ -79,7 +79,7 @@ contains
     ! Local variables
     real(r8), dimension(1 - nbdy:idm + nbdy, 1 - nbdy:jdm + nbdy) :: uflux
     real(r8), dimension(1 - nbdy:idm + nbdy, 1 - nbdy:jdm + nbdy) :: vflux
-    integer :: i, j, k, l, nt
+    integer :: i, j, l, nt
 
     ! Set tracer numbers
     ntrocn = 0
@@ -218,7 +218,6 @@ contains
     ! ---------------------------------------------------------------------------
 
     integer :: errstat
-    integer :: num_bgc_tracers = 0
 
     ! Number of HAMOCC tracers.
 

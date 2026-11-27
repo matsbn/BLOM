@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2008-2025 Mats Bentsen, Mehmet Ilicak, Aleksi Nummelin,
+! Copyright (C) 2008-2026 Mats Bentsen, Mehmet Ilicak, Aleksi Nummelin,
 !                         Mariana Vertenstein
 !
 ! This file is part of BLOM.
@@ -34,8 +34,8 @@ module mod_inicon
                            isu, ifu, ilu, isv, ifv, ilv, isq, ifq, ilq, &
                            i0, j0, ip, iu, iv, iq, &
                            halo_ps, halo_us, halo_vs, halo_qs, nbdy, nreg
-  use mod_vcoord,    only: vcoord_tag, vcoord_isopyc_bulkml, &
-                           vcoord_cntiso_hybrid, sigref_spec, sigmar
+  use mod_vcoord,    only: vcoord_tag, vcoord_cntiso_hybrid, &
+                           sigref_spec, sigmar
   use mod_ale_regrid_remap, only: regrid_method_tag, regrid_method_direct, &
                            ale_regrid_remap
   use mod_grid,      only: scuy, scvx, scuyi, scvxi, plon, plat, depths, &
@@ -43,7 +43,7 @@ module mod_inicon
   use mod_state,     only: u, v, dp, dpu, dpv, temp, saln, sigma, p, pu, &
                            pv, phi, ubflxs, vbflxs, ub, vb, pb, pbu, &
                            pbv, ubflxs_p, vbflxs_p, pb_p, pbu_p, pbv_p, &
-                           ubcors_p, vbcors_p, kfpla
+                           ubcors_p, vbcors_p
   use mod_pgforc,    only: pgfx, pgfy, pgfxm, pgfym, &
                            xixp, xixm, xiyp, xiym, pgforc
   use mod_barotp,    only: ubflx, vbflx, pb_mn, ubflx_mn, vbflx_mn, &
@@ -365,13 +365,6 @@ contains
              stop '(inicon_woa_file)'
     endif
 
-    if (vcoord_tag == vcoord_isopyc_bulkml) then
-      if (mnproc == 1) &
-        write(lp,*) 'Initial conditions from WOA is not supported for vcoord_type = ''isopyc_bulkml''!'
-      call xcstop('(inicon_woa_file)')
-             stop '(inicon_woa_file)'
-    endif
-
     ! If WOA climatology is not provided via NUOPC, read climatology that has
     ! been horizontally regridded onto the model grid.
     if (.not. woa_nuopc_provided) call read_regridded_woa
@@ -629,7 +622,6 @@ contains
         stop '(inicon_layer_file)'
       end if
       if (i /= itdm .or. j /= jtdm .or. &
-          (kdmic /= kdm .and. vcoord_tag == vcoord_isopyc_bulkml) .or. &
           (kdmic >  kdm .and. vcoord_tag == vcoord_cntiso_hybrid .and. &
            trim(sigref_spec) == 'inicon')) then
         write (lp,*) 'wrong dimensions in '//trim(icfile)
@@ -648,9 +640,8 @@ contains
     count(3) = 1
 
     ! Read reference potential density.
-    if ( vcoord_tag == vcoord_isopyc_bulkml .or. &
-        (vcoord_tag == vcoord_cntiso_hybrid .and. &
-         trim(sigref_spec) == 'inicon')) then
+    if (vcoord_tag == vcoord_cntiso_hybrid .and. &
+        trim(sigref_spec) == 'inicon') then
       if (mnproc == 1) then
         status = nf90_inq_varid(ncid,'sigma',varid)
         if (status /= nf90_noerr) then
@@ -985,55 +976,19 @@ contains
     ! make temperature, salinity, and potential density variables consistent.
     ! --------------------------------------------------------------------------
 
-    select case (vcoord_tag)
-
-      case (vcoord_isopyc_bulkml)
-
-        do k = 1,2
-          tfrz(1:ii,1:jj) = swtfrz(p(1:ii,1:jj,1),saln(1:ii,1:jj,k))
-          !$omp parallel do private(l,i)
-          do j = 1,jj
-            do l = 1,isp(j)
-              do i = max(1,ifp(j,l)),min(ii,ilp(j,l))
-                temp(i,j,k) = max(tfrz(i,j),temp(i,j,k))
-                sigma(i,j,k) = sig(temp(i,j,k),saln(i,j,k))
-              end do
-            end do
+    do k = 1,kk
+      tfrz(1:ii,1:jj) = swtfrz(p(1:ii,1:jj,1),saln(1:ii,1:jj,k))
+      !$omp parallel do private(l,i)
+      do j = 1,jj
+        do l = 1,isp(j)
+          do i = max(1,ifp(j,l)),min(ii,ilp(j,l))
+            temp(i,j,k) = max(tfrz(i,j),temp(i,j,k))
+            sigma(i,j,k) = sig(temp(i,j,k),saln(i,j,k))
           end do
-          !$omp end parallel do
         end do
-        do k = 3,kk
-          tfrz(1:ii,1:jj) = swtfrz(p(1:ii,1:jj,1),saln(1:ii,1:jj,k))
-          !$omp parallel do private(l,i)
-          do j = 1,jj
-            do l = 1,isp(j)
-              do i = max(1,ifp(j,l)),min(ii,ilp(j,l))
-                temp(i,j,k) = max(tfrz(i,j),temp(i,j,k))
-                saln(i,j,k) = sofsig(sigmar(i,j,k),temp(i,j,k))
-                sigma(i,j,k) = sig(temp(i,j,k),saln(i,j,k))
-              end do
-            end do
-          end do
-          !$omp end parallel do
-        end do
-
-      case default
-
-        do k = 1,kk
-          tfrz(1:ii,1:jj) = swtfrz(p(1:ii,1:jj,1),saln(1:ii,1:jj,k))
-          !$omp parallel do private(l,i)
-          do j = 1,jj
-            do l = 1,isp(j)
-              do i = max(1,ifp(j,l)),min(ii,ilp(j,l))
-                temp(i,j,k) = max(tfrz(i,j),temp(i,j,k))
-                sigma(i,j,k) = sig(temp(i,j,k),saln(i,j,k))
-              end do
-            end do
-          end do
-          !$omp end parallel do
-        end do
-
-    end select
+      end do
+      !$omp end parallel do
+    end do
 
     if (mnproc == ptest) then
       write (lp,'('' sigmar(k)    :'',7f9.5/(15x,7f9.5))') &
@@ -1151,12 +1106,10 @@ contains
     end do
     !$omp end parallel do
 
-    if (vcoord_tag /= vcoord_isopyc_bulkml) then
-      regrid_method_tag_orig = regrid_method_tag
-      regrid_method_tag = regrid_method_direct
-      call ale_regrid_remap(2,1,kk,0,kk+1,1)
-      regrid_method_tag = regrid_method_tag_orig
-    end if
+    regrid_method_tag_orig = regrid_method_tag
+    regrid_method_tag = regrid_method_direct
+    call ale_regrid_remap(2,1,kk,0,kk+1,1)
+    regrid_method_tag = regrid_method_tag_orig
     call xctilr(temp, 1,kk, 1,1, halo_ps)
     call xctilr(saln, 1,kk, 1,1, halo_ps)
 
@@ -1380,7 +1333,7 @@ contains
     !$omp end parallel do
 
     ! --------------------------------------------------------------------------
-    ! Define first physical interior layer.
+    ! Define first physical interior layer. TODO is this needed?
     ! --------------------------------------------------------------------------
 
     !$omp parallel do private(l,i,k,dps)
@@ -1403,8 +1356,6 @@ contains
             dp(i,j,k) = dp(i,j,k)+dps
             dp(i,j,k+kk) = dp(i,j,k)
           end if
-          kfpla(i,j,1) = k
-          kfpla(i,j,2) = k
         end do
       end do
     end do

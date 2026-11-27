@@ -1,5 +1,5 @@
 ! ------------------------------------------------------------------------------
-! Copyright (C) 2015-2025 Mats Bentsen, Mehmet Ilicak, Aleksi Nummelin,
+! Copyright (C) 2015-2026 Mats Bentsen, Mehmet Ilicak, Aleksi Nummelin,
 !                         Mariana Vertenstein
 !
 ! This file is part of BLOM.
@@ -22,7 +22,6 @@ module mod_iniphy
 
   use mod_config,      only: expcnf
   use mod_xc,          only: lp, mnproc, xcstop
-  use mod_vcoord,      only: vcoord_tag, vcoord_isopyc_bulkml
   use mod_tidaldissip, only: read_tidaldissip
   use mod_difest,      only: init_difest
   use mod_eddtra,      only: init_eddtra
@@ -56,10 +55,7 @@ contains
       stop '(iniphy)'
     end if
 
-    if (vcoord_tag /= vcoord_isopyc_bulkml) then
-      call init_difest
-    end if
-
+    call init_difest
     call init_eddtra
 
   end subroutine iniphy
